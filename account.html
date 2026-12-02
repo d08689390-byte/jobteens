@@ -278,12 +278,12 @@ title: Account - JobTeens
     <!-- Top Bar -->
     <header class="jt-topbar">
         <a href="/" class="jt-brand">
-            <img src="https://jobteens.co.uk" alt="JobTeens">
+            <img src="https://jobteens.co.uk/assets/img/jobteens-logo.png" alt="JobTeens">
         </a>
 
         <div class="jt-auth-actions">
             <a href="/" class="jt-btn jt-btn-outline">← Back to Jobs</a>
-            <a href="https://jobteens.co.uk" class="jt-btn jt-btn-outline">Employers</a>
+            <a href="https://employers.jobteens.co.uk" class="jt-btn jt-btn-outline">Employers</a>
         </div>
     </header>
 
@@ -384,135 +384,29 @@ title: Account - JobTeens
         </div>
     </section>
 </div>
-
 <script>
-    function showFeedback(message) {
-        const box = document.getElementById('accountFeedback');
-        box.textContent = message;
-        box.style.display = 'block';
-        setTimeout(() => { box.style.display = 'none'; }, 3500);
-      }
-    
-  function handleLogout() {
-    localStorage.removeItem('jobteens_user');
-    localStorage.removeItem('isLoggedIn');
-    window.location.href = '/';
+  document.addEventListener('DOMContentLoaded', () => {
+    const authStatus = document.getElementById('authStatus');
+    const userNav = document.getElementById('userNav');
+
+    // Check common localStorage keys (update 'jobteens_user' to match your login script's key)
+    const savedUser = localStorage.getItem('jobteens_user') || localStorage.getItem('user');
+
+    if (savedUser) {
+      let displayName = 'Signed in';
+      try {
+        const parsed = JSON.parse(savedUser);
+        if (parsed.email) displayName = `Signed in as ${parsed.email}`;
+        else if (parsed.name) displayName = `Signed in as ${parsed.name}`;
+      } catch (e) {}
+
+      if (authStatus) authStatus.textContent = displayName;
+      if (userNav) userNav.style.display = 'flex';
+    } else {
+      if (authStatus) authStatus.textContent = 'Not signed in';
+      // Optional: redirect back to homepage if not logged in
+      // window.location.href = '/';
     }
-    function activateTab(tabName) {
-    if (tabName === 'logout') {
-    handleLogout();
-    return;
-    }
-    const validTabs = ['Profile', 'documents', 'messages', 'Settings'];
-    const target = validTabs.includes(tabName) ? tabName : 'Profile';
-    document.querySelectorAll('.jt-tab-btn[data-tab]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.tab === target);
-    });
-    document.querySelectorAll('.jt-panel').forEach(panel => {
-    panel.classList.toggle('active', panel.id === 'panel-' + target);
-    });
-    }
-    // Handle URL hashes like account.html#Settings, #Profile, #documents, #messages, #logout
-    function syncFromHash() {
-    const hash = window.location.hash.replace('#', '');
-    if (hash) activateTab(hash);
-    }
-    window.addEventListener('hashchange', syncFromHash);
-    document.addEventListener('DOMContentLoaded', () => {
-    const statusEl = document.getElementById('authStatus');
-    const isLoggedIn = Boolean(
-    localStorage.getItem('jobteens_user') ||
-    localStorage.getItem('isLoggedIn') === 'true'
-    );
-    if (!isLoggedIn) {
-    statusEl.textContent = 'Not signed in — redirecting...';
-    statusEl.style.background = '#fee2e2';
-    statusEl.style.color = '#b91c1c';
-    setTimeout(() => { window.location.href = '/'; }, 1000);
-    return;
-    }
-    statusEl.textContent = 'Signed in';
-    syncFromHash();
-    // Load saved profile & preferences
-    const savedProfile = JSON.parse(localStorage.getItem('jt_profile') || '{}');
-    if (savedProfile.fullName) document.getElementById('fullName').value = savedProfile.fullName;
-    if (savedProfile.emailAddress) document.getElementById('emailAddress').value = savedProfile.emailAddress;
-    if (savedProfile.shortBio) document.getElementById('shortBio').value = savedProfile.shortBio;
-    const savedPrefs = JSON.parse(localStorage.getItem('jt_prefs') || '{}');
-    document.getElementById('prefEmailAlerts').checked = Boolean(savedPrefs.emailAlerts);
-    document.getElementById('prefEmployerVisible').checked = Boolean(savedPrefs.employerVisible);
-    });
-    // Profile Save
-    document.getElementById('profileForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const profile = {
-    fullName: document.getElementById('fullName').value.trim(),
-    emailAddress: document.getElementById('emailAddress').value.trim(),
-    shortBio: document.getElementById('shortBio').value.trim()
-    };
-    localStorage.setItem('jt_profile', JSON.stringify(profile));
-    showFeedback('Profile details saved.');
-    });
-    // Preferences Save
-    document.getElementById('savePrefsBtn').addEventListener('click', () => {
-    const prefs = {
-    emailAlerts: document.getElementById('prefEmailAlerts').checked,
-    employerVisible: document.getElementById('prefEmployerVisible').checked
-    };
-    localStorage.setItem('jt_prefs', JSON.stringify(prefs));
-    showFeedback('Safety & notification preferences saved.');
-    });
-    // File Upload Validation (PDF / DOCX max 5 MB)
-    const dropzone = document.getElementById('dropzone');
-    const fileInput = document.getElementById('fileInput');
-    const fileList = document.getElementById('fileList');
-    function handleFiles(files) {
-    const allowedTypes = [
-    'application/pdf',
-    'application/msword',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-    ];
-    const maxBytes = 5 * 1024 * 1024;
-    Array.from(files).forEach(file => {
-    if (!allowedTypes.includes(file.type) && !/.(pdf|docx?)$/i.test(file.name)) {
-    alert("${file.name}" is not supported. Please upload a PDF or DOCX file.);
-    return;
-    }
-    if (file.size > maxBytes) {
-    alert("${file.name}" exceeds the 5 MB limit.);
-    return;
-    }
-    const emptyMsg = document.getElementById('noFilesMsg');
-    if (emptyMsg) emptyMsg.remove();
-    const li = document.createElement('li');
-    li.className = 'jt-file-item';
-    li.innerHTML = <span>📄 ${file.name} <small style="color:#64748b;">(${(file.size / 1024).toFixed(1)} KB)</small></span> <button type="button" class="jt-btn jt-btn-danger" style="padding: 0.25rem 0.6rem; font-size: 0.8rem;">Remove</button>;
-    li.querySelector('button').addEventListener('click', () => li.remove());
-    fileList.appendChild(li);
-    showFeedback(Uploaded "${file.name}".);
-    });
-    }
-    dropzone.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
-    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
-    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-    dropzone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dropzone.classList.remove('dragover');
-    handleFiles(e.dataTransfer.files);
-    });
-    // Password Suggestion Controls
-    document.getElementById('ignorePasswordBtn').addEventListener('click', () => {
-    document.getElementById('setPasswordBox').style.display = 'none';
-    });
-    document.getElementById('setPasswordForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    document.getElementById('setPasswordBox').style.display = 'none';
-    showFeedback('Password updated successfully.');
-    });
-    // Logout Buttons
-    document.getElementById('navLogoutBtn').addEventListener('click', (e) => {
-    e.preventDefault();
-    handleLogout();
-    });
-    document.getElementById('settingsLogoutBtn').addEventListener('click', handleLogout);
+  });
+</script>
+
