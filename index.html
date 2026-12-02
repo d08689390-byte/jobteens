@@ -282,39 +282,23 @@ title: JobTeens
 </div>
 
 <script>
-  // Checks login state and toggles the account bar & Login button
-  function updateAuthUI() {
+  document.addEventListener('DOMContentLoaded', () => {
     const userNav = document.getElementById('userNav');
     const loginBtn = document.getElementById('loginBtn');
+    if (!userNav) return;
 
-    // Adjust this check to match how your site stores auth (e.g. localStorage key or Firebase/Supabase session)
-    const isLoggedIn = Boolean(
-      localStorage.getItem('jobteens_user') ||
-      localStorage.getItem('isLoggedIn') === 'true'
-    );
+    function checkLoggedIn() {
+      const hasSession =
+        document.cookie.includes('auth0.is.authenticated=true') ||
+        Object.keys(localStorage).some(k => k.startsWith('@@auth0spajs@@') || k.startsWith('com.auth0.auth')) ||
+        (loginBtn && loginBtn.style.display === 'none');
 
-    if (isLoggedIn) {
-      userNav.classList.add('is-logged-in');
-      if (loginBtn) loginBtn.style.display = 'none';
-    } else {
-      userNav.classList.remove('is-logged-in');
-      if (loginBtn) loginBtn.style.display = 'inline-block';
+      userNav.style.display = hasSession ? 'flex' : 'none';
     }
-  }
 
-  document.addEventListener('DOMContentLoaded', updateAuthUI);
-
-  document.getElementById('logoutLink').addEventListener('click', function () {
-    localStorage.removeItem('jobteens_user');
-    localStorage.removeItem('isLoggedIn');
-    updateAuthUI();
-  });
-
-  document.getElementById('clearFiltersBtn').addEventListener('click', function () {
-    document.getElementById('jobFilterForm').reset();
-  });
-
-  document.getElementById('jobFilterForm').addEventListener('submit', function (e) {
-    e.preventDefault();
+    checkLoggedIn();
+    setTimeout(checkLoggedIn, 600);
+    setTimeout(checkLoggedIn, 1500);
   });
 </script>
+
