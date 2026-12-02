@@ -77,13 +77,21 @@ title: JobTeens
     color: #1d4ed8;
   }
 
-  /* Logged-in User Nav */
+  /* Logged-in User Nav (hidden until logged in) */
   .jt-user-nav {
-    display: flex;
+    display: none;
     gap: 1rem;
     flex-wrap: wrap;
     margin-bottom: 1.5rem;
     font-size: 0.9rem;
+    background: #f8fafc;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .jt-user-nav.is-logged-in {
+    display: flex;
   }
 
   .jt-user-nav a {
@@ -194,18 +202,18 @@ title: JobTeens
     </a>
 
     <div class="jt-auth-actions">
-      <a href="login.html" id="loginBtn" class="jt-btn jt-btn-primary">Login / Sign Up</a>
-      <a href="https://jobteens.co.uk" class="jt-btn jt-btn-employer">Employers</a>
+      <a href="#login" id="loginBtn" class="jt-btn jt-btn-primary">Login / Sign Up</a>
+      <a href="https://employers.jobteens.co.uk" class="jt-btn jt-btn-employer">Employers</a>
     </div>
   </header>
 
-  <!-- User Account Bar (toggle visibility when logged in) -->
-  <nav class="jt-user-nav" id="userNav">
-    <a href="account.html/#Settings">⚙ Settings</a>
-    <a href="account.html/#Profile">👤 Profile</a>
-    <a href="account.html/#documents">📁 Documents</a>
-    <a href="account.html/#messages">✉ Messages</a>
-    <a href="account.html/#logout">🚪 Log Out</a>
+  <!-- User Account Bar (only visible when logged in) -->
+  <nav class="jt-user-nav" id="userNav" aria-label="Account navigation">
+    <a href="account.html#Settings">⚙ Settings</a>
+    <a href="account.html#Profile">👤 Profile</a>
+    <a href="account.html#documents">📁 Documents</a>
+    <a href="account.html#messages">✉ Messages</a>
+    <a href="account.html#logout" id="logoutLink">🚪 Log Out</a>
   </nav>
 
   <!-- Intro -->
@@ -269,11 +277,39 @@ title: JobTeens
 
   <!-- Community -->
   <div class="jt-discord">
-    <a href="discord.gg">💬 Join Our Discord Server</a>
+    <a href="#discord">💬 Join Our Discord Server</a>
   </div>
 </div>
 
 <script>
+  // Checks login state and toggles the account bar & Login button
+  function updateAuthUI() {
+    const userNav = document.getElementById('userNav');
+    const loginBtn = document.getElementById('loginBtn');
+
+    // Adjust this check to match how your site stores auth (e.g. localStorage key or Firebase/Supabase session)
+    const isLoggedIn = Boolean(
+      localStorage.getItem('jobteens_user') ||
+      localStorage.getItem('isLoggedIn') === 'true'
+    );
+
+    if (isLoggedIn) {
+      userNav.classList.add('is-logged-in');
+      if (loginBtn) loginBtn.style.display = 'none';
+    } else {
+      userNav.classList.remove('is-logged-in');
+      if (loginBtn) loginBtn.style.display = 'inline-block';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', updateAuthUI);
+
+  document.getElementById('logoutLink').addEventListener('click', function () {
+    localStorage.removeItem('jobteens_user');
+    localStorage.removeItem('isLoggedIn');
+    updateAuthUI();
+  });
+
   document.getElementById('clearFiltersBtn').addEventListener('click', function () {
     document.getElementById('jobFilterForm').reset();
   });
