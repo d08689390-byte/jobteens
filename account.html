@@ -389,24 +389,25 @@ title: Account - JobTeens
     const authStatus = document.getElementById('authStatus');
     const userNav = document.getElementById('userNav');
 
-    // Check common localStorage keys (update 'jobteens_user' to match your login script's key)
-    const savedUser = localStorage.getItem('jobteens_user') || localStorage.getItem('user');
+    // Check for an active session (update key name if your login page uses a different one)
+    const savedUser =
+      localStorage.getItem('jobteens_user') ||
+      localStorage.getItem('user') ||
+      (localStorage.getItem('isLoggedIn') === 'true' ? 'true' : null);
 
-    if (savedUser) {
-      let displayName = 'Signed in';
-      try {
-        const parsed = JSON.parse(savedUser);
-        if (parsed.email) displayName = `Signed in as ${parsed.email}`;
-        else if (parsed.name) displayName = `Signed in as ${parsed.name}`;
-      } catch (e) {}
-
-      if (authStatus) authStatus.textContent = displayName;
-      if (userNav) userNav.style.display = 'flex';
-    } else {
-      if (authStatus) authStatus.textContent = 'Not signed in';
-      // Optional: redirect back to homepage if not logged in
-      // window.location.href = '/';
+    if (!savedUser) {
+      window.location.replace('/login');
+      return;
     }
+
+    let displayName = 'Signed in';
+    try {
+      const parsed = JSON.parse(savedUser);
+      if (parsed && parsed.email) displayName = `Signed in as ${parsed.email}`;
+      else if (parsed && parsed.name) displayName = `Signed in as ${parsed.name}`;
+    } catch (e) {}
+
+    if (authStatus) authStatus.textContent = displayName;
+    if (userNav) userNav.style.display = 'flex';
   });
 </script>
-
