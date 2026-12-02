@@ -4,350 +4,281 @@ title: JobTeens
 ---
 
 <style>
-  .header-nav-container {
+  .jt-container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+  }
+
+  /* Top Bar */
+  .jt-topbar {
     display: flex;
-    justify-content: flex-end;
-    padding: 10px;
-    background: #f8f9fa;
-    border-bottom: 1px solid #e5e7eb;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 2rem;
   }
 
-  .account-nav {
-    position: relative;
-  }
-
-  .profile-link-btn {
+  .jt-brand {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border: 1px solid #ccc;
-    border-radius: 20px;
-    background: #fff;
-    color: #333;
-    font-weight: 600;
-    cursor: pointer;
+    gap: 0.75rem;
+    text-decoration: none;
   }
 
-  .profile-icon {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
+  .jt-brand img {
+    height: 44px;
+    width: auto;
+    image-rendering: pixelated;
   }
 
-  .nav-dropdown-menu {
-    position: absolute;
-    top: calc(100% + 5px);
-    right: 0;
-    z-index: 100;
-    width: 180px;
-    background: #fff;
-    border: 1px solid #ddd;
+  .jt-auth-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .jt-btn {
+    display: inline-block;
+    padding: 0.55rem 1.1rem;
     border-radius: 6px;
-    box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.2s, border-color 0.2s;
   }
 
-  .nav-dropdown-menu[hidden] {
-    display: none;
+  .jt-btn-primary {
+    background-color: #2563eb;
+    color: #ffffff;
   }
 
-  .nav-dropdown-menu a {
+  .jt-btn-primary:hover {
+    background-color: #1d4ed8;
+  }
+
+  .jt-btn-employer {
+    background-color: #f8fafc;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+
+  .jt-btn-employer:hover {
+    background-color: #eff6ff;
+    border-color: #2563eb;
+    color: #1d4ed8;
+  }
+
+  /* Logged-in User Nav */
+  .jt-user-nav {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  .jt-user-nav a {
+    text-decoration: none;
+    color: #475569;
+    font-weight: 500;
+  }
+
+  .jt-user-nav a:hover {
+    color: #2563eb;
+  }
+
+  /* Hero */
+  .jt-hero {
+    background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .jt-hero h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+    color: #0f172a;
+  }
+
+  .jt-hero p {
+    margin: 0;
+    color: #475569;
+    font-size: 1.05rem;
+  }
+
+  /* Filter Section */
+  .jt-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .jt-card h2 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    color: #0f172a;
+  }
+
+  .jt-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    align-items: end;
+  }
+
+  .jt-field label {
     display: block;
-    padding: 10px 15px;
-    border-bottom: 1px solid #eee;
-    color: #333;
-    text-decoration: none;
-  }
-
-  .nav-dropdown-menu a:last-child {
-    border-bottom: 0;
-  }
-
-  .nav-dropdown-menu a:hover {
-    background: #f3f4f6;
-  }
-
-  .employer-actions,
-  .cta-buttons-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 15px 0;
-  }
-
-  .employer-btn,
-  .action-card-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
-    border: 1px solid #0076df;
-    border-radius: 6px;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .employer-btn.primary {
-    background: #0076df;
-    color: #fff;
-  }
-
-  .employer-btn.secondary {
-    background: #fff;
-    color: #0076df;
-  }
-
-  .action-card-btn {
-    border: 0;
-    background: #5865f2;
-    color: #fff;
-  }
-
-  .action-card-btn:hover {
-    background: #4752c4;
-  }
-
-  .job-card {
-    margin-bottom: 16px;
-    padding: 20px;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 5%);
-  }
-
-  .job-meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 12px 0;
-  }
-
-  .job-badge {
-    padding: 4px 10px;
-    border-radius: 20px;
-    background: #e0f2fe;
-    color: #0369a1;
-    font-size: 12px;
+    font-size: 0.85rem;
     font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: #334155;
   }
 
-  .job-wage {
-    margin: 6px 0;
-    color: #10b981;
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  #no-jobs-alert {
-    display: none;
-    margin-top: 15px;
-    padding: 25px;
-    border: 1px solid #fee2e2;
-    border-radius: 8px;
-    background: #fef2f2;
-    color: #991b1b;
-    text-align: center;
-  }
-
-  .clear-filter-btn {
-    margin-top: 12px;
-    padding: 8px 16px;
-    border: 0;
+  .jt-field select,
+  .jt-field input {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #cbd5e1;
     border-radius: 6px;
-    background: #991b1b;
-    color: #fff;
-    font-weight: 700;
-    cursor: pointer;
+    font-size: 0.9rem;
+    box-sizing: border-box;
   }
 
-  .clear-filter-btn:hover {
-    background: #7f1d1d;
+  .jt-empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #64748b;
+  }
+
+  /* Discord Footer CTA */
+  .jt-discord {
+    text-align: center;
+    margin-top: 2rem;
+  }
+
+  .jt-discord a {
+    display: inline-block;
+    background-color: #5865F2;
+    color: #ffffff;
+    padding: 0.65rem 1.25rem;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  .jt-discord a:hover {
+    background-color: #4752c4;
   }
 </style>
 
-<header class="header-nav-container">
-  <nav class="account-nav" aria-label="Account navigation">
-    <!-- Standard link by default so /login ALWAYS works -->
-    <a
-      href="{{ '/login' | relative_url }}"
-      class="profile-link-btn"
-      id="dynamic-user-nav"
-    >
-      <svg class="profile-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="8" r="4"></circle>
-        <path d="M4 21c.7-4 3.4-6 8-6s7.3 2 8 6"></path>
-      </svg>
-      <span id="nav-button-text">Login/Sign Up</span>
+<div class="jt-container">
+  <!-- Top Bar with Single Employer Button Next to Login/Sign Up -->
+  <header class="jt-topbar">
+    <a href="/" class="jt-brand">
+      <img src="https://jobteens.co.uk/assets/img/jobteens-logo.png" alt="JobTeens">
     </a>
 
-    <div class="nav-dropdown-menu" id="account-dropdown" hidden>
-      <a href="{{ '/account.html#settings' | relative_url }}"><span aria-hidden="true">⚙</span> Settings</a>
-      <a href="{{ '/account.html#profile' | relative_url }}"><span aria-hidden="true">👤</span> Profile</a>
-      <a href="{{ '/account.html#documents' | relative_url }}"><span aria-hidden="true">📁</span> Documents</a>
-      <a href="{{ '/account.html#messages' | relative_url }}"><span aria-hidden="true">✉</span> Messages</a>
-      <button type="button" id="logout-link" class="dropdown-logout-btn"><span aria-hidden="true">🚪</span> Log Out</button>
+    <div class="jt-auth-actions">
+      <a href="login.html" id="loginBtn" class="jt-btn jt-btn-primary">Login / Sign Up</a>
+      <a href="https://jobteens.co.uk" class="jt-btn jt-btn-employer">Employers</a>
     </div>
+  </header>
+
+  <!-- User Account Bar (toggle visibility when logged in) -->
+  <nav class="jt-user-nav" id="userNav">
+    <a href="account.html/#Settings">⚙ Settings</a>
+    <a href="account.html/#Profile">👤 Profile</a>
+    <a href="account.html/#documents">📁 Documents</a>
+    <a href="account.html/#messages">✉ Messages</a>
+    <a href="account.html/#logout">🚪 Log Out</a>
   </nav>
-</header>
 
+  <!-- Intro -->
+  <section class="jt-hero">
+    <h1>JobTeens</h1>
+    <p>Welcome to JobTeens — a UK-focused job board for ages 13–17 (and up to 25 for neurodivergent applicants).</p>
+  </section>
 
+  <!-- Filter Jobs -->
+  <section class="jt-card">
+    <h2>Filter Jobs</h2>
+    <form id="jobFilterForm" class="jt-filter-grid">
+      <div class="jt-field">
+        <label for="filterAge">Age:</label>
+        <select id="filterAge" name="age">
+          <option value="">Select age</option>
+          <option value="13">13</option>
+          <option value="14">14</option>
+          <option value="15">15</option>
+          <option value="16">16</option>
+          <option value="17">17</option>
+          <option value="18-25">18–25 (Neurodivergent)</option>
+        </select>
+      </div>
 
-<main id="site-content">
-  <h1>JobTeens</h1>
-  <p>
-    Welcome to JobTeens — a UK-focused job board for ages 13–17
-    (and up to 25 for neurodivergent applicants).
-  </p>
+      <div class="jt-field">
+        <label for="filterLocation">Location:</label>
+        <input type="text" id="filterLocation" name="location" placeholder="City or postcode">
+      </div>
 
-  <h2>Filter Jobs</h2>
-  <div id="filter-box">
-    <label for="filter-age">Age:</label>
-    <select id="filter-age">
-      <option value="">Select age</option>
-      <option value="13">13</option>
-      <option value="14">14</option>
-      <option value="15">15</option>
-      <option value="16">16</option>
-      <option value="17">17</option>
-      <option value="18-25">18–25</option>
-    </select>
+      <div class="jt-field">
+        <label for="filterWage">Min Wage (£):</label>
+        <select id="filterWage" name="wage">
+          <option value="0">Any wage</option>
+          <option value="7">£7.00 or higher</option>
+          <option value="8">£8.00 or higher</option>
+          <option value="9">£9.00 or higher</option>
+          <option value="10">£10.00 or higher</option>
+        </select>
+      </div>
 
-    <label for="filter-location">Location:</label>
-    <input id="filter-location" type="text" placeholder="Postcode or area">
+      <div class="jt-field">
+        <label for="filterKeyword">Keyword/Tag:</label>
+        <input type="text" id="filterKeyword" name="keyword" placeholder="e.g. retail, weekend">
+      </div>
 
-    <label for="filter-wage">Min Wage (£):</label>
-    <select id="filter-wage">
-      <option value="">Any wage</option>
-      <option value="7">£7.00 or higher</option>
-      <option value="8">£8.00 or higher</option>
-      <option value="9">£9.00 or higher</option>
-      <option value="10">£10.00 or higher</option>
-    </select>
+      <div class="jt-field">
+        <button type="submit" class="jt-btn jt-btn-primary" style="width: 100%;">Apply Filter</button>
+      </div>
+    </form>
+  </section>
 
-    <label for="filter-tag">Keyword/Tag:</label>
-    <input id="filter-tag" type="text" placeholder="e.g. Weekend, Retail">
-
-    <button type="button" id="apply-filter">Apply Filter</button>
-  </div>
-
-  <h2>Job Listings</h2>
-
-  <div id="no-jobs-alert" role="status" aria-live="polite">
-    <div>
-      Sorry, there are currently no matching jobs. Check back soon or update
-      your filter settings.
+  <!-- Job Listings -->
+  <section class="jt-card">
+    <h2>Job Listings</h2>
+    <div id="jobResults" class="jt-empty-state">
+      <p>Sorry, there are currently no matching jobs. Check back soon or update your filter settings.</p>
+      <button type="button" id="clearFiltersBtn" class="jt-btn jt-btn-employer" style="margin-top: 0.75rem;">Clear Filters</button>
     </div>
-    <button type="button" class="clear-filter-btn" id="clear-filters">
-      Clear Filters
-    </button>
+  </section>
+
+  <!-- Community -->
+  <div class="jt-discord">
+    <a href="discord.gg">💬 Join Our Discord Server</a>
   </div>
-
-  <div id="jobs-list" aria-live="polite"></div>
-</main>
-
-<section class="employers-section">
-  <h2>Are you an employer?</h2>
-  <p>
-    Find talented local students and young people for part-time, weekend and
-    seasonal work.
-  </p>
-
-  <div class="employer-actions">
-    <a
-      href="{{ '/employers/signup.html' | relative_url }}"
-      class="employer-btn primary"
-    >Employer Sign Up</a>
-    <a
-      href="{{ '/employers/login.html' | relative_url }}"
-      class="employer-btn secondary"
-    >Employer Log In</a>
-  </div>
-
-  <div class="cta-buttons-group">
-    <a
-      href="https://discord.gg"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="action-card-btn"
-    >💬 Join Our Discord Server</a>
-  </div>
-</section>
-
+</div>
 
 <script>
-(() => {
-  const loginUrl = {{ '/login.html' | relative_url | jsonify }};
-
-  const navButton = document.getElementById('dynamic-user-nav');
-  const navText = document.getElementById('nav-button-text');
-  const dropdown = document.getElementById('account-dropdown');
-  const jobsList = document.getElementById('jobs-list');
-  const alertBox = document.getElementById('no-jobs-alert');
-
-  function isLoggedIn() {
-    try {
-      return localStorage.getItem('loggedIn') === 'true';
-    } catch {
-      return false;
-    }
-  }
-
-  function setDropdownOpen(open) {
-    if (!dropdown) return;
-
-    dropdown.hidden = !open;
-    navButton?.setAttribute('aria-expanded', String(open));
-  }
-
-  if (navText) {
-    navText.textContent = isLoggedIn()
-      ? 'My Account'
-      : 'Login/Sign Up';
-  }
-
-  if (navButton) {
-    navButton.addEventListener('click', (event) => {
-      if (!isLoggedIn()) {
-        return;
-      }
-
-      event.preventDefault();
-      setDropdownOpen(dropdown.hidden);
-    });
-  }
-
-  document.addEventListener('click', (event) => {
-    if (!event.target.closest('.account-nav')) {
-      setDropdownOpen(false);
-    }
+  document.getElementById('clearFiltersBtn').addEventListener('click', function () {
+    document.getElementById('jobFilterForm').reset();
   });
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      setDropdownOpen(false);
-    }
+  document.getElementById('jobFilterForm').addEventListener('submit', function (e) {
+    e.preventDefault();
   });
-
-  const logoutBtn = document.getElementById('logout-link');
-
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
-      try {
-        localStorage.removeItem('loggedIn');
-      } catch {}
-
-      window.location.href = loginUrl;
-    });
-  }
-
-  function getTags(job) {
-    if (Array.isArray(job.tags)) {
-      return job.tags;
-    }
-
-    if (typeof job.tags === 'string') {
-      return job.tags
-        
+</script>
