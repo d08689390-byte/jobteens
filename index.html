@@ -276,260 +276,78 @@ title: JobTeens
   </div>
 </section>
 
-<script src="{{ '/assets/js/jobs-data.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
 <script>
-  (() => {
-    const loginUrl = {{ '/login.html' | relative_url | jsonify }};
+(() => {
+  const loginUrl = {{ '/login.html' | relative_url | jsonify }};
 
-    const navButton = document.getElementById('dynamic-user-nav');
-    const navText = document.getElementById('nav-button-text');
-    const dropdown = document.getElementById('account-dropdown');
-    const jobsList = document.getElementById('jobs-list');
-    const alertBox = document.getElementById('no-jobs-alert');
+  const navButton = document.getElementById('dynamic-user-nav');
+  const navText = document.getElementById('nav-button-text');
+  const dropdown = document.getElementById('account-dropdown');
+  const jobsList = document.getElementById('jobs-list');
+  const alertBox = document.getElementById('no-jobs-alert');
 
-    const isLoggedIn = () => {
-      try {
-        return localStorage.getItem('loggedIn') === 'true';
-      } catch (error) {
-        return false;
-      }
-    };
-
-    function setDropdownOpen(open) {
-      dropdown.hidden = !open;
-      navButton.setAttribute('aria-expanded', String(open));
+  function isLoggedIn() {
+    try {
+      return localStorage.getItem('loggedIn') === 'true';
+    } catch {
+      return false;
     }
+  }
 
-    navText.textContent = isLoggedIn() ? 'My Account' : 'Login/Sign Up';
+  function setDropdownOpen(open) {
+    if (!dropdown) return;
 
-    navButton.addEventListener('click', () => {
+    dropdown.hidden = !open;
+    navButton?.setAttribute('aria-expanded', String(open));
+  }
+
+  if (navText) {
+    navText.textContent = isLoggedIn()
+      ? 'My Account'
+      : 'Login/Sign Up';
+  }
+
+  if (navButton) {
+    navButton.addEventListener('click', (event) => {
       if (!isLoggedIn()) {
-        window.location.href = loginUrl;
         return;
       }
 
+      event.preventDefault();
       setDropdownOpen(dropdown.hidden);
     });
+  }
 
-    document.addEventListener('click', (event) => {
-      if (!event.target.closest('.account-nav')) {
-        setDropdownOpen(false);
-      }
-    });
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.account-nav')) {
+      setDropdownOpen(false);
+    }
+  });
 
-    document.getElementById('logout-link').addEventListener('click', (event) => {
-      event.preventDefault();
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      setDropdownOpen(false);
+    }
+  });
 
+  const logoutBtn = document.getElementById('logout-link');
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
       try {
         localStorage.removeItem('loggedIn');
-      } catch (error) {
-        // Continue to the login page if storage is unavailable.
-      }
+      } catch {}
 
       window.location.href = loginUrl;
     });
-
-    function getTags(job) {
-      if (Array.isArray(j
-1000
-ob.tags)) return job.tags;
-      if (typeof job.tags === 'string') return job.tags.split(',');
-      return [];
-    }
-
-    function getWage(job) {
-      const wage = String(job.wage || '').replace(/[^0-9.]/g, '');
-      return Number.parseFloat(wage) || 0;
-    }
-
-    function updateEmptyState() {
-      const visibleCards = [...jobsList.querySelectorAll('.job-card')]
-        .filter((card) => !card.hidden);
-
-      alertBox.style.display = visibleCards.length === 0 ? 'block' : 'none';
-    }
-
-    function renderJobs(jobs) {
-      jobsList.replaceChildren();
-
-      jobs.forEach((job) => {
-        const card = document.createElement('article');
-        card.className = 'job-card';
-
-        const title = document.createElement('h3');
-        title.className = 'job-title';
-        title.textContent = job.title || 'Untitled job';
-
-        const company = document.createElement('p');
-        company.className = 'company';
-        company.textContent = job.company || '';
-
-        const location = document.createElement('p');
-        location.className = 'location';
-        location.textContent = job.location || 'Location not specified';
-
-        const wage = document.createElement('p');
-        wage.className = 'job-wage';
-        wage.textContent = job.wage || 'Competitive pay';
-
-        const meta = document.createElement('div');
-        meta.className = 'job-meta-row';
-
-        const age = document.createElement('span');
-        age.textContent = job.minAge
-          ? `Age: ${job.minAge}+`
-          : 'Age not specified';
-        meta.appendChild(age);
-
-        const tags = getTags(job);
-
-        tags.forEach((tag) => {
-          const badge = document.createElement('span');
-          badge.className = 'job-badge';
-          badge.textContent = String(tag).trim();
-          meta.appendChild(badge);
-        });
-
-        card.dataset.age = String(job.minAge || '');
-        card.dataset.location = String(job.location || '').toLowerCase();
-        card.dataset.wage = String(getWage(job));
-        card.dataset.tags = tags.join(',').toLowerCase();
-
-        card.append(title, company, location, wage, meta);
-
-        if (job.url) {
-          const applyLink = document.createElement('a');
-          applyLink.href = job.url;
-          applyLink.textContent = 'View Details & Apply';
-          card.appendChild(applyLink);
-        }
-
-        jobsList.appendChild(card);
-      });
-
-      updateEmptyState();
-    }
-
-document.addEventListener("DOMContentLoaded", () => {
-  const navBtn = document.getElementById("dynamic-user-nav");
-  const navText = document.getElementById("nav-button-text");
-  const dropdown = document.getElementById("account-dropdown");
-  const logoutBtn = document.getElementById("logout-link");
-
-  // REPLACE THIS with your actual authentication check (e.g., localStorage.getItem("userToken"))
-  const isLoggedIn = Boolean(localStorage.getItem("user")); 
-
-  // Update button label if user is logged in
-  if (isLoggedIn) {
-    navText.textContent = "My Account";
   }
 
-  navBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-
-    // 1. If NOT logged in, go straight to /login
-    if (!isLoggedIn) {
-      window.location.href = navBtn.dataset.loginUrl;
-      return;
+  function getTags(job) {
+    if (Array.isArray(job.tags)) {
+      return job.tags;
     }
 
-    // 2. If logged in, toggle the dropdown menu
-    const isExpanded = navBtn.getAttribute("aria-expanded") === "true";
-    navBtn.setAttribute("aria-expanded", !isExpanded);
-    dropdown.hidden = isExpanded;
-  });
-
-  // Close dropdown when clicking outside
-  document.addEventListener("click", (e) => {
-    if (!navBtn.contains(e.target) && !dropdown.contains(e.target)) {
-      navBtn.setAttribute("aria-expanded", "false");
-      dropdown.hidden = true;
-    }
-  });
-
-  // Close dropdown with Escape key
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !dropdown.hidden) {
-      navBtn.setAttribute("aria-expanded", "false");
-      dropdown.hidden = true;
-      navBtn.focus();
-    }
-  });
-
-  // Handle Log Out
-  logoutBtn.addEventListener("click", () => {
-    localStorage.removeItem("user"); // Clear your auth session here
-    window.location.href = navBtn.dataset.loginUrl;
-  });
-});
-
-
-
-  
-
-    function filterJobs() {
-      const ageValue = document.getElementById('filter-age').value;
-      const locationValue = document
-        .getElementById('filter-location')
-        .value.trim()
-        .toLowerCase();
-      const wageValue =
-        Number.parseFloat(document.getElementById('filter-wage').value) || 0;
-      const tagValue = document
-        .getElementById('filter-tag')
-        .value.trim()
-        .toLowerCase();
-
-      const selectedAge = ageValue.startsWith('18-25')
-        ? 18
-        : Number.parseInt(ageValue, 10) || 0;
-
-      jobsList.querySelectorAll('.job-card').forEach((card) => {
-        const minAge = Number.parseInt(card.dataset.age, 10) || 0;
-        const matchesAge = !selectedAge || selectedAge >= minAge;
-        const matchesLocation =
-          !locationValue || card.dataset.location.includes(locationValue);
-        const matchesWage =
-          !wageValue || Number.parseFloat(card.dataset.wage) >= wageValue;
-        const matchesTag =
-          !tagValue || card.dataset.tags.includes(tagValue);
-
-        card.hidden = !(
-          matchesAge &&
-          matchesLocation &&
-          matchesWage &&
-          matchesTag
-        );
-      });
-
-      updateEmptyState();
-    }
-
-    function clearFilters() {
-      document.getElementById('filter-age').value = '';
-      document.getElementById('filter-location').value = '';
-      document.getElementById('filter-wage').value = '';
-      document.getElementById('filter-tag').value = '';
-      filterJobs();
-    }
-
-    document
-      .getElementById('apply-filter')
-      .addEventListener('click', filterJobs);
-
-    document
-      .getElementById('clear-filters')
-      .addEventListener('click', clearFilters);
-
-    const jobs = window.jobsData;
-
-    if (Array.isArray(jobs)) {
-      renderJobs(jobs);
-    } else {
-      alertBox.style.display = 'none';
-      jobsList.textContent =
-        'Jobs could not be loaded. Please check the jobs data file and try again.';
-    }
-  })();
-</script>
+    if (typeof job.tags === 'string') {
+      return job.tags
+        
