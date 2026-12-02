@@ -385,29 +385,69 @@ title: Account - JobTeens
     </section>
 </div>
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
+  // Replace with your Auth0 Domain and Client ID from your Auth0 Dashboard
+  let auth0Client = null;
+
+  async function initAccountAuth() {
     const authStatus = document.getElementById('authStatus');
     const userNav = document.getElementById('userNav');
 
-    // Check for an active session (update key name if your login page uses a different one)
-    const savedUser =
-      localStorage.getItem('jobteens_user') ||
-      localStorage.getItem('user') ||
-      (localStorage.getItem('isLoggedIn') === 'true' ? 'true' : null);
-
-    if (!savedUser) {
-      window.location.replace('/login');
-      return;
-    }
-
-    let displayName = 'Signed in';
     try {
-      const parsed = JSON.parse(savedUser);
-      if (parsed && parsed.email) displayName = `Signed in as ${parsed.email}`;
-      else if (parsed && parsed.name) displayName = `Signed in as ${parsed.name}`;
-    } catch (e) {}
+      auth0Client = await auth0.createAuth0Client(AUTH0_CONFIG);
 
-    if (authStatus) authStatus.textContent = displayName;
-    if (userNav) userNav.style.display = 'flex';
+      // Handle redirect callback if Auth0 sent the user straight to account.html
+      const query = window.location.search;
+      if (query.includes("code=") && query.includes("state=")) {
+        await auth0Client.handleRedirectCallback();
+        window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+      }
+
+      const isAuthenticated = await auth0Client.isAuthenticated();
+
+      if (!isAuthenticated) {
+        window.location.replace('/login');
+        return;
+      }
+
+      // User IS logged in — populate user info & show nav
+      const user = await auth0Client.getUser();
+      if (authStatus) {
+        authStatus.textContent = `Signed in as ${user.email || user.name}`;
+      }
+      if (userNav) {
+        userNav.style.display = 'flex';
+      }
+
+      // Auto-fill profile fields if empty
+      const emailInput = document.getElementById('emailAddress');
+      const nameInput = document.getElementById('fullName');
+      if (emailInput && !emailInput.value && user.email) emailInput.value = user.email;
+      if (nameInput && !nameInput.value && user.name) nameInput.value = user.name;
+
+    } catch (err) {
+      console.error("Auth0 error:", err);
+      if (authStatus) authStatus.textContent = "Error checking sign-in";
+    }
+  }
+
+  // Real Auth0 Logout
+  async function handleAuth0Logout(e) {
+    if (e) e.preventDefault();
+    if (auth0Client) {
+      await auth0Client.logout({
+        logoutParams: { returnTo: window.location.origin }
+      });
+    } else {
+      window.location.href = '/';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initAccountAuth();
+
+    const navLogout = document.getElementById('navLogoutBtn');
+    const settingsLogout = document.getElementById('settingsLogoutBtn');
+    if (navLogout) navLogout.addEventListener('click', handleAuth0Logout);
+    if (settingsLogout) settingsLogout.addEventListener('click', handleAuth0Logout);
   });
 </script>
