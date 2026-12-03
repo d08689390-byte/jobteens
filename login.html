@@ -4,51 +4,325 @@ title: Log in - JobTeens
 ---
 
 <style>
-  .auth-page { font-family: sans-serif; max-width: 400px; margin: 40px auto; padding: 20px; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-  .auth-form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
-  .auth-form label { font-weight: bold; font-size: 14px; }
-  .auth-form input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 15px; }
-  .auth-form button { padding: 12px; background: #0076df; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 15px; }
-  .divider { display: flex; align-items: center; text-align: center; margin: 20px 0; color: #777; }
-  .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #ddd; }
-  .divider:not(:empty)::before { margin-right: .25em; }
-  .divider:not(:empty)::after { margin-left: .25em; }
-  .social-btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer; font-weight: bold; margin-bottom: 10px; width: 100%; font-size: 14px; }
-  .social-btn:hover { background: #f9f9f9; }
+  .jt-login-wrapper {
+    max-width: 440px;
+    margin: 2.5rem auto;
+    padding: 2rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+  }
+
+  .jt-login-wrapper h1 {
+    margin: 0 0 0.35rem;
+    font-size: 1.75rem;
+    color: #0f172a;
+  }
+
+  .jt-login-wrapper p.subtitle {
+    margin: 0 0 1.5rem;
+    color: #64748b;
+    font-size: 0.95rem;
+  }
+
+  .jt-field {
+    margin-bottom: 1rem;
+  }
+
+  .jt-field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: #334155;
+  }
+
+  .jt-field input {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    box-sizing: border-box;
+  }
+
+  .jt-btn-submit {
+    width: 100%;
+    padding: 0.7rem;
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 0.25rem;
+  }
+
+  .jt-btn-submit:hover {
+    background-color: #1d4ed8;
+  }
+
+  .jt-btn-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .jt-divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 1.5rem 0;
+    color: #94a3b8;
+    font-size: 0.85rem;
+  }
+
+  .jt-divider::before,
+  .jt-divider::after {
+    content: "";
+    flex: 1;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .jt-divider span {
+    padding: 0 0.75rem;
+  }
+
+  .jt-social-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .jt-social-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.65rem 1rem;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+
+  .jt-social-btn:hover {
+    background-color: #f8fafc;
+    border-color: #94a3b8;
+  }
+
+  .jt-social-btn img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+  }
+
+  .jt-status-msg {
+    display: none;
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .jt-status-info {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+  }
+
+  .jt-status-error {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .jt-links {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #64748b;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .jt-links a {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .jt-links a:hover {
+    text-decoration: underline;
+  }
 </style>
 
-<main class="auth-page">
+<div class="jt-login-wrapper">
   <h1>Log in</h1>
-  <p style="color:#666; margin-bottom:20px;">Log in to your JobTeens account.</p>
+  <p class="subtitle">Log in to your JobTeens account.</p>
 
-  <!-- Login Form Supporting Email and Phone -->
-  <form id="login-form" class="auth-form" onsubmit="event.preventDefault(); localStorage.setItem('loggedIn', 'true'); window.location.href='./';">
-    <!-- FIXED: Added missing opening label tag and set matching "for" attribute -->
-    <label for="login-credential">Email or Phone Number</label>
-    
-    <!-- FIXED: Added missing text input element for credential entry -->
-    <input id="login-credential" name="credential" type="text" autocomplete="username" placeholder="e.g., name@example.com" required>
+  <div id="loginStatusBox" class="jt-status-msg"></div>
 
-    <label for="login-password">Password</label>
-    <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+  <form id="credentialsLoginForm">
+    <div class="jt-field">
+      <label for="loginIdentifier">Email or Phone Number</label>
+      <input type="text" id="loginIdentifier" placeholder="you@example.co.uk" required>
+    </div>
 
-    <button type="button" onclick="authLogin({ authorizationParams: { redirect_uri: window.location.origin + '/account.html' } })">Log in</button>
-    <p id="login-message" role="status" aria-live="polite"></p>
+    <div class="jt-field">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter your password" required>
+    </div>
+
+    <button type="submit" id="emailLoginBtn" class="jt-btn-submit">Log in</button>
   </form>
 
-  <div class="divider">or continue with</div>
+  <div class="jt-divider"><span>or continue with</span></div>
 
-  <!-- Social Auth Layout Components -->
-  <button type="button" onclick="authLogin({ authorizationParams: { connection: 'google-oauth2', redirect_uri: window.location.origin + '/account.html' } })">Google</button>
-  <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Google_Favicon_2025.svg/3840px-Google_Favicon_2025.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail" style="width:16px; height:16px;" alt="Google logo"> 
-  <button type="button" onclick="authLogin({ authorizationParams: { connection: 'github', redirect_uri: window.location.origin + '/account.html' } })">GitHub</button>
-  <img src="https://github.githubassets.com/favicons/favicon.png" style="width:16px; height:16px;" alt="GitHub logo">
-  <button type="button" onclick="authLogin({ authorizationParams: { connection: 'gitlab', redirect_uri: window.location.origin + '/account.html' } })">GitLab</button>
-  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2Nmficy9XI4XO9nqG5-EZugPVH8WrsQ9mS_Gi77cL7w&s" style="width:16px; height:16px;" alt="GitLab logo">
-  
+  <div class="jt-social-list">
+    <button type="button" class="jt-social-btn" data-connection="google-oauth2">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDa7Lm3ijxl3S6UU3rQbIt01uy6SPL01wTseBuB1YI6g&s" alt="Google logo">
+      Google
+    </button>
 
-  <!-- FIXED: Closed the "Sign up" <a> tag properly -->
-  <p style="margin-top:20px; font-size:14px; text-align:center;">Need an account? <a href="{{ '/signup.html' | relative_url }}">Sign up</a></p>
-  <p style="margin-top:20px; font-size:14px; text-align:center;">Forgot Your Password? <a href="{{ '/forgot-password.html' | relative_url }}">Reset It</a></p>
-</main> <!-- FIXED: Removed duplicate closing </main> </main> tags -->
+    <button type="button" class="jt-social-btn" data-connection="github">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKAtfk65nIn9F46fEw2aB8PKj5c3Tt6KjcdEh6ygJVmw&s" alt="GitHub logo">
+      GitHub
+    </button>
+
+    <button type="button" class="jt-social-btn" data-connection="gitlab">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7UDpW9qUb4j_6M6uEFpnpWZeF-pV7TGlEAG077AusYA&s" alt="GitLab logo">
+      GitLab
+    </button>
+  </div>
+
+  <div class="jt-links">
+    <span>Need an account? <a href="/signup">Sign up</a></span>
+    <span>Forgot Your Password? <a href="/forgot-password">Reset It</a></span>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const statusBox = document.getElementById('loginStatusBox');
+    const loginBtn = document.getElementById('emailLoginBtn');
+
+    function setStatus(msg, isError) {
+      statusBox.textContent = msg;
+      statusBox.className = 'jt-status-msg ' + (isError ? 'jt-status-error' : 'jt-status-info');
+      statusBox.style.display = 'block';
+    }
+
+    function completeLoginAndRedirect() {
+      localStorage.setItem('jt_logged_in', 'true');
+      setStatus('Login successful! Redirecting to your account...', false);
+      window.location.replace('/account.html');
+    }
+
+    // 1. Wait for Auth0 OAuth callback (Google, GitHub, GitLab) to complete before redirecting
+    async function waitForAuth0Callback() {
+      const params = new URLSearchParams(window.location.search);
+
+      // If Auth0 returned an error in the URL, show it and do NOT redirect
+      if (params.has('error')) {
+        setStatus(params.get('error_description') || 'Authentication failed. Please try again.', true);
+        return;
+      }
+
+      // If returning from Google / GitHub / GitLab with ?code=...&state=...
+      if (params.has('code') && params.has('state')) {
+        setStatus('Completing sign-in, please wait...', false);
+
+        // Wait until your global Auth0 client finishes processing the callback
+        const checkInterval = setInterval(async () => {
+          try {
+            const client = window.auth0Client || window.auth0;
+            if (client && typeof client.isAuthenticated === 'function') {
+              const authed = await client.isAuthenticated();
+              if (authed) {
+                clearInterval(checkInterval);
+                completeLoginAndRedirect();
+              }
+            } else if (
+              document.cookie.includes('auth0.is.authenticated=true') ||
+              Object.keys(localStorage).some(k => k.startsWith('@@auth0spajs@@') || k.startsWith('com.auth0.auth'))
+            ) {
+              clearInterval(checkInterval);
+              completeLoginAndRedirect();
+            }
+          } catch (err) {
+            clearInterval(checkInterval);
+            setStatus('Sign-in verification failed: ' + err.message, true);
+          }
+        }, 250);
+
+        // Stop polling after 10 seconds if Auth0 rejected the login
+        setTimeout(() => clearInterval(checkInterval), 10000);
+      }
+    }
+
+    // 2. Social login buttons (Google, GitHub, GitLab)
+    document.querySelectorAll('.jt-social-btn[data-connection]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const connection = btn.dataset.connection;
+        setStatus('Connecting to ' + btn.textContent.trim() + '...', false);
+
+        const client = window.auth0Client || window.auth0;
+        if (client && typeof client.loginWithRedirect === 'function') {
+          await client.loginWithRedirect({
+            authorizationParams: {
+              connection: connection,
+              redirect_uri: window.location.origin + '/login'
+            }
+          });
+        } else if (window.webAuth && typeof window.webAuth.authorize === 'function') {
+          window.webAuth.authorize({
+            connection: connection,
+            redirectUri: window.location.origin + '/login'
+          });
+        }
+      });
+    });
+
+    // 3. Email / Phone + Password form (waits for response before redirecting)
+    document.getElementById('credentialsLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginIdentifier').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      loginBtn.disabled = true;
+      setStatus('Verifying credentials...', false);
+
+      if (window.webAuth && typeof window.webAuth.login === 'function') {
+        window.webAuth.login(
+          {
+            realm: 'Username-Password-Authentication',
+            username: username,
+            password: password,
+            redirectUri: window.location.origin + '/login'
+          },
+          function (err) {
+            loginBtn.disabled = false;
+            if (err) {
+              setStatus(err.description || err.message || 'Invalid email/phone or password.', true);
+            } else {
+              completeLoginAndRedirect();
+            }
+          }
+        );
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', waitForAuth0Callback);
+  })();
+</script>
+
 
