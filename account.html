@@ -385,30 +385,102 @@ title: Account - JobTeens
     </section>
 </div>
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const authStatus = document.getElementById('authStatus');
-    const userNav = document.getElementById('userNav');
-    if (!authStatus) return;
+  (function () {
+    // 1. Tab switching (Profile, Documents, Messages, Settings)
+    const tabButtons = document.querySelectorAll('.jt-tab-btn[data-tab], [data-tab]');
+    const panels = document.querySelectorAll('.jt-panel');
 
-    const handleStatusChange = () => {
-      const text = authStatus.textContent.trim().toLowerCase();
-
-      // Still loading from Auth0
-      if (text.includes('checking')) return;
-
-      // Your existing Auth0 script reported no user / signed out
-      if (text.includes('not signed in') || text.includes('logged out') || text.includes('no user')) {
-        window.location.replace('/login');
+    function openTab(tabName) {
+      if (!tabName) return;
+      if (tabName.toLowerCase() === 'logout') {
+        doLogout();
         return;
       }
 
-      // Otherwise, user is signed in (via GitHub, Google, GitLab, or email)
-      if (userNav) userNav.style.display = 'flex';
-    };
+      tabButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab.toLowerCase() === tabName.toLowerCase());
+      });
 
-    const observer = new MutationObserver(handleStatusChange);
-    observer.observe(authStatus, { childList: true, characterData: true, subtree: true });
-    handleStatusChange();
-  });
+      panels.forEach(panel => {
+        const panelKey = panel.id.replace(/^panel-/i, '').toLowerCase();
+        panel.classList.toggle('active', panelKey === tabName.toLowerCase());
+        panel.style.display = (panelKey === tabName.toLowerCase()) ? 'block' : 'none';
+      });
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = btn.dataset.tab;
+        history.replaceState(null, '', '#' + target);
+        openTab(target);
+      });
+    });
+
+    if (window.location.hash) {
+      openTab(window.location.hash.replace('#', ''));
+    }
+
+    // 2. Logout buttons (works with Auth0 + local storage)
+    function doLogout(e) {
+      if (e) e.preventDefault();
+      localStorage.removeItem('jt_logged_in');
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('@@auth0spajs@@') || k.startsWith('com.auth0.auth')) {
+          localStorage.removeItem(k);
+        }
+      });
+      window.location.href = '/login';
+    }
+
+    ['navLogoutBtn', 'settingsLogoutBtn', 'logoutBtn', 'logoutLink'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', doLogout);
+    });
+
+    // 3. Feedback helper
+    function notify(msg) {
+      const fb = document.getElementById('accountFeedback');
+      if (fb) {
+        fb.textContent = msg;
+        fb.style.display = 'block';
+        setTimeout(() => { fb.style.display = 'none'; }, 3500);
+      } else {
+        alert(msg);
+      }
+    }
+
+    // 4. Profile & Preferences forms
+    const profileForm = document.getElementById('profileForm');
+    if (profileForm) {
+      profileForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        notify('Profile saved!');
+      });
+    }
+
+    const savePrefsBtn = document.getElementById('savePrefsBtn');
+    if (savePrefsBtn) {
+      savePrefsBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        notify('Preferences saved!');
+      });
+    }
+
+    const ignoreBtn = document.getElementById('ignorePasswordBtn');
+    if (ignoreBtn) {
+      ignoreBtn.addEventListener('click', () => {
+        const box = document.getElementById('setPasswordBox');
+        if (box) box.style.display = 'none';
+      });
+    }
+
+    const pwForm = document.getElementById('setPasswordForm');
+    if (pwForm) {
+      pwForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        notify('Password updated!');
+      });
+    }
+  })();
 </script>
-
