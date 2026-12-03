@@ -1,95 +1,96 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
-<script>
-const express = require('express');
-const axios = require('axios');
-const app = express();
-
-app.get('/example-page', async (req, res) => {
-  try {
-    const response = await axios.get('https://adbpage.com/adblock?v=3');
-    </script>
-  
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="{{ './assets/css/style.css' | relative_url }}">
-    <link rel="icon" type="image/x-icon" href="/assets/img/icons/icon-192.ico">
-  <script type="text/javascript">
-    aclib.runAutoTag({
-        zoneId: 'sg1ns7zjru',
-    });
-</script>
-</head>
-<script type="text/javascript">
-    aclib.runAutoTag({
-        zoneId: 'sg1ns7zjru',
-    });
-</script>
+  <title>{{ page.title | default: "JobTeens" }}</title>
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="icon" type="image/x-icon" href="/assets/img/icons/icon-192.ico">
+
   <!-- 1. Load Auth0 SPA SDK -->
-<script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js"></script>
-<script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js"></script>
 
+  <!-- 2. Shared Auth0 Initialization -->
+  <script>
+    window.auth0Promise = (async () => {
+      const client = await auth0.createAuth0Client({
+        domain: 'dev-yvlegzq228y4jjem.uk.auth0.com',
+        clientId: '7RVrz4QVQnx5KYvWQgbFgAqpYrgmK19I',
+        cacheLocation: 'localstorage',
+        authorizationParams: {
+          redirect_uri: window.location.origin
+        }
+      });
 
-<!-- 2. Shared Auth0 Initialization -->
-<script>
-  window.auth0Promise = (async () => {
-    const client = await auth0.createAuth0Client({
-      domain: 'dev-yvlegzq228y4jjem.uk.auth0.com',
-      clientId: '7RVrz4QVQnx5KYvWQgbFgAqpYrgmK19I',
-      authorizationParams: {
-        redirect_uri: window.location.origin
+      // Handle Auth0 errors in URL
+      if (window.location.search.includes('error=')) {
+        const params = new URLSearchParams(window.location.search);
+        alert(`Authentication Error: ${params.get('error_description') || params.get('error')}`);
+        window.history.replaceState({}, '', window.location.pathname);
       }
-    });
 
-    // Handle Auth0 errors in URL
-    if (window.location.search.includes('error=')) {
-      const params = new URLSearchParams(window.location.search);
-      alert(`Authentication Error: ${params.get('error_description') || params.get('error')}`);
-      window.history.replaceState({}, '', window.location.pathname);
+      // Handle redirect callback after login/signup
+      if (window.location.search.includes('code=') && window.location.search.includes('state=')) {
+        await client.handleRedirectCallback();
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+
+      // Toggle header/nav items based on auth state once DOM is ready
+      const updateAuthElements = async () => {
+        const isAuthenticated = await client.isAuthenticated();
+        document.querySelectorAll('.auth-logged-in').forEach(el => el.hidden = !isAuthenticated);
+        document.querySelectorAll('.auth-logged-out').forEach(el => el.hidden = isAuthenticated);
+
+        const userNav = document.getElementById('userNav');
+        if (userNav) userNav.style.display = isAuthenticated ? 'flex' : 'none';
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', updateAuthElements);
+      } else {
+        await updateAuthElements();
+      }
+
+      return client;
+    })();
+
+    // Helper functions for buttons across all pages
+    async function authLogin(options = {}) {
+      const client = await window.auth0Promise;
+      await client.loginWithRedirect(options);
     }
 
-    // Handle redirect callback after login/signup
-    if (window.location.search.includes('code=') && window.location.search.includes('state=')) {
-      await client.handleRedirectCallback();
-      window.history.replaceState({}, '', window.location.pathname);
+    async function authLogout() {
+      const client = await window.auth0Promise;
+      await client.logout({
+        logoutParams: { returnTo: window.location.origin }
+      });
     }
-
-    // Toggle header navigation items based on auth state
-    const isAuthenticated = await client.isAuthenticated();
-    document.querySelectorAll('.auth-logged-in').forEach(el => el.hidden = !isAuthenticated);
-    document.querySelectorAll('.auth-logged-out').forEach(el => el.hidden = isAuthenticated);
-
-    return client;
-  })();
-
-  // Helper functions for buttons across all pages
-  async function authLogin(options = {}) {
-    const client = await window.auth0Promise;
-    await client.loginWithRedirect(options);
-  }
-
-  async function authLogout() {
-    const client = await window.auth0Promise;
-    await client.logout({
-      logoutParams: { returnTo: window.location.origin }
-    });
-  }
-</script>
+  </script>
+</head>
 <body>
   <header id="site-header">
     <a href="{{ '/' | relative_url }}" id="logo-link">
-      <img src="{{ './assets/img/jobteens-logo.png' | relative_url }}" alt="JobTeens Logo" id="jobteens-logo">
+      <img src="{{ '/assets/img/jobteens-logo.png' | relative_url }}" alt="JobTeens Logo" id="jobteens-logo">
     </a>
   </header>
 
   {{ content }}
 
-<script src="{{ '/assets/js/jobs-data.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-<script type= module src="{{ './assets/js/jobs-data.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-<script type="module" src="{{ './assets/js/auth.js' | relative_url }}"></script>
-<script type="module" src="{{ './assets/js/account.js' | relative_url }}"></script>
-<script type="module" src="{{ './assets/js/messages.js' | relative_url }}"></script>
-<script type="module" src="{{ './assets/js/main.js' | relative_url }}"></script>
+  <!-- Ad script loaded cleanly before calling aclib.runAutoTag -->
+  <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
+  <script type="text/javascript">
+    if (window.aclib) {
+      aclib.runAutoTag({ zoneId: 'sg1ns7zjru' });
+    }
+  </script>
+
+  <!-- App Modules -->
+  <script type="module" src="{{ '/assets/js/jobs-data.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script type="module" src="{{ '/assets/js/auth.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/js/account.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/js/messages.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/js/main.js' | relative_url }}"></script>
 </body>
 </html>
+
