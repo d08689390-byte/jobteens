@@ -68,6 +68,44 @@
       });
     }
   </script>
+
+<script>
+  (function () {
+    const slots = document.querySelectorAll('.jt-ad-slot');
+
+    function checkSlot(slot) {
+      const adMedia = slot.querySelector('iframe, img, object, embed');
+      if (!adMedia) {
+        slot.classList.remove('has-ad');
+        return;
+      }
+
+      // Check that the injected element actually has non-zero dimensions
+      const rect = adMedia.getBoundingClientRect();
+      const attrW = parseInt(adMedia.getAttribute('width') || '0', 10);
+      const attrH = parseInt(adMedia.getAttribute('height') || '0', 10);
+
+      if (rect.height > 10 || attrH > 10 || rect.width > 10 || attrW > 10) {
+        slot.classList.add('has-ad');
+      }
+    }
+
+    slots.forEach(slot => {
+      // Watch for Adcash dynamically inserting the banner DOM
+      const observer = new MutationObserver(() => checkSlot(slot));
+      observer.observe(slot, { childList: true, subtree: true, attributes: true });
+
+      // Fallback checks after load
+      setTimeout(() => checkSlot(slot), 1500);
+      setTimeout(() => checkSlot(slot), 4000);
+    });
+  })();
+</script>
+
+
+
+
+  
 </head>
 <body>
   <header id="site-header">
