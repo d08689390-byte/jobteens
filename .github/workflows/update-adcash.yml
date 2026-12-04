@@ -1,0 +1,29 @@
+name: Update Adcash Anti-Adblock Script
+
+on:
+  schedule:
+    # Runs every hour (well within Adcash's freshness requirement)
+    - cron: '0 * * * *'
+  workflow_dispatch: # Allows manual trigger anytime
+
+permissions:
+  contents: write
+
+jobs:
+  update-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch latest Adcash anti-adblock library
+        run: |
+          mkdir -p _includes
+          curl -fsSL "https://adbpage.com/adblock?v=3" -o _includes/adblock-lib.html
+
+      - name: Commit if updated
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@://github.com"
+          git add _includes/adblock-lib.html
+          git diff --staged --quiet || git commit -m "chore: update adcash anti-adblock lib"
+          git push
