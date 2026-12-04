@@ -205,6 +205,39 @@
   .jt-adblock-btn-no:hover {
     background-color: #e2e8f0;
   }
+/* 1. Kill any 0-fill ad containers, 120x600 vertical gaps, or empty Adcash wrappers */
+.jt-ad-slot:not(.has-ad),
+.jt-desktop-skyscraper:not(.has-ad),
+div[id^="ac-"],
+div[class*="ad-"],
+ins[data-zone] {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+/* 2. Prevent main/section containers from stretching vertical space between cards */
+main,
+.container,
+.main-content {
+  min-height: auto !important;
+  justify-content: flex-start !important;
+}
+
+section {
+  margin-top: 1.25rem !important;
+  margin-bottom: 1.25rem !important;
+}
+
+
+
+
+
+  
 </style>
 
 <div id="jtAdblockBackdrop" class="jt-adblock-backdrop" role="dialog" aria-modal="true" aria-labelledby="jtAdblockTitle">
