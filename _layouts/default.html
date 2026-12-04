@@ -307,6 +307,31 @@ section {
 </script>
 
 
+<!-- Apply Website Builder Configuration -->
+<script type="module">
+  import { siteConfig } from "{{ '/assets/js/site-config.js' | relative_url }}?v={{ site.time | date: '%s' }}";
+  if (siteConfig) {
+    if (siteConfig.announcement) {
+      const bar = document.createElement('div');
+      bar.textContent = siteConfig.announcement;
+      bar.style.cssText = 'background:#dbeafe;color:#1e40af;text-align:center;padding:0.6rem 1rem;font-weight:600;font-size:0.9rem;';
+      document.body.prepend(bar);
+    }
+    const h1 = document.querySelector('main h1, h1');
+    if (h1 && siteConfig.heroTitle) h1.textContent = siteConfig.heroTitle;
+
+    const sub = h1 ? h1.nextElementSibling : null;
+    if (sub && sub.tagName === 'P' && siteConfig.heroSubtitle) sub.textContent = siteConfig.heroSubtitle;
+
+    if (siteConfig.primaryColor) {
+      document.documentElement.style.setProperty('--primary-color', siteConfig.primaryColor);
+      document.querySelectorAll('button[type="submit"], .btn-primary').forEach(b => b.style.backgroundColor = siteConfig.primaryColor);
+    }
+    if (siteConfig.discordUrl) {
+      document.querySelectorAll('a[href*="discord"]').forEach(a => a.href = siteConfig.discordUrl);
+    }
+  }
+</script>
 
 
   
