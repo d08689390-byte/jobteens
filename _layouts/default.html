@@ -7,8 +7,9 @@
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
   <link rel="icon" type="image/x-icon" href="/assets/img/icons/icon-192.ico">
 
-  <!-- 1. Load Auth0 SPA SDK -->
+  <!-- 1. Load Outside Scripts -->
   <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js"></script>
+  <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
 
   <!-- 2. Shared Auth0 Initialization -->
   <script>
@@ -77,8 +78,17 @@
 
   {{ content }}
 
-  <!-- Ad script loaded cleanly before calling aclib.runAutoTag -->
-  <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
+<script type="text/javascript">
+  if (window.aclib) {
+    aclib.runVideoSlider({
+      zoneId: '12522486',
+      renderPosition: 'bottom-right'
+    });
+  }
+</script>
+
+
+  
  
   <!-- App Modules -->
   <script type="module" src="{{ '/assets/js/jobs-data.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
