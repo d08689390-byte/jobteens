@@ -79,12 +79,7 @@
 
   <!-- Ad script loaded cleanly before calling aclib.runAutoTag -->
   <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
-  <script type="text/javascript">
-    if (window.aclib) {
-      aclib.runAutoTag({ zoneId: 'sg1ns7zjru' });
-    }
-  </script>
-
+ 
   <!-- App Modules -->
   <script type="module" src="{{ '/assets/js/jobs-data.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script type="module" src="{{ '/assets/js/auth.js' | relative_url }}"></script>
