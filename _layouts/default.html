@@ -15,6 +15,12 @@
 
   <!-- 2. Shared Auth0 Initialization -->
   <script>
+  const savedReturn = localStorage.getItem('jobteens_return_to');
+  if (savedReturn && window.location.pathname === '/') {
+    localStorage.removeItem('jobteens_return_to');
+    window.location.replace(savedReturn);
+  }
+
     window.auth0Promise = (async () => {
       const client = await auth0.createAuth0Client({
         domain: 'dev-yvlegzq228y4jjem.uk.auth0.com',
