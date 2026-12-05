@@ -34,6 +34,7 @@ jobs:
             ! -name 'offline.html' \
             ! -name 'account.html' \
             ! -name 'forgot-password.html' \
+            ! -name 'templates/' \
             -print | sort | while read -r file; do
             
             # Strip leading './' and trailing '.html'
