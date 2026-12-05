@@ -1,6 +1,6 @@
 # JobTeens
 
-JobTeens is a teen-friendly job board built with GitHub Pages and Jekyll.  
+JobTeens is a teen-friendly job board built with HTML, SCSS, and JavaScript.  
 It helps young people aged 13–17 (and up to 25 for neurodivergent applicants) find local or remote part-time work that matches their age, location, and legal working limits.
 
 ---
@@ -10,26 +10,25 @@ It helps young people aged 13–17 (and up to 25 for neurodivergent applicants) 
 JobTeens is designed to be a safe, accessible, legally-compliant platform for UK teens seeking part-time work.  
 It filters jobs by:
 
-- Age category (13–15, 16–17, 18–25 ND)
+- Age category (13, 14, 15, 16, 17, 18–25 ND)
 - Location (postcode, city, radius)
-- Job type (light work, remote, weekend, etc.)
+- Minimum wage (£) and keywords/tags
 - Legal restrictions (school-age worker rules, council permits, young worker protections)
 
-The site is fully static, using Jekyll collections, a JSON endpoint, and client-side JavaScript filtering.
+Rather than rendering listings from a single JSON file, each job is published as a standalone, employer-customized HTML page hosted on either our main job subdomain or a dedicated employer workspace.
 
 ---
 
 ## Features
 
 - Age-filtered job listings  
-- Location-based search  
-- Remote job support  
+- Location-based search & minimum wage filtering  
+- Custom HTML job pages tailored to each employer's branding and description  
+- Dedicated employer workspace subdomains (`{workspace-name}.jobteens.co.uk`)  
+- Discord bot integration powered by `jobs.json`  
 - Legal compliance for UK youth employment  
 - Optional neurodivergent support (up to age 25)  
-- Fast static architecture (GitHub Pages)  
-- Jekyll collections for structured job data  
-- JSON endpoint for dynamic filtering  
-- Clean, responsive UI  
+- PWA support with offline fallback  
 
 ---
 
@@ -37,11 +36,10 @@ The site is fully static, using Jekyll collections, a JSON endpoint, and client-
 
 | Component | Description |
 |-----------|-------------|
-| Jekyll | Static site generator powering JobTeens |
-| GitHub Pages | Hosting and automatic builds |
-| Liquid | Templates and JSON generation |
-| JavaScript | Client-side filtering logic |
-| SCSS | Clean, modular styling |
+| HTML / SCSS | Core pages, job templates, and modular styling |
+| JavaScript | Client-side filtering, PWA Service Worker, and UI logic |
+| Subdomain Hosting | Multi-tenant routing for `jobs.jobteens.co.uk` and `{workspace-name}.jobteens.co.uk` |
+| JSON (`jobs.json`) | Lightweight data feed used exclusively by the JobTeens Discord bot |
 | Postcodes.io / Maps API | Optional location lookup |
 
 ---
@@ -49,58 +47,62 @@ The site is fully static, using Jekyll collections, a JSON endpoint, and client-
 ## Project Structure
 
     jobteens/
+    ├── index.html                           # Main job board (jobteens.co.uk)
+    ├── offline.html                         # Custom PWA offline fallback page
+    ├── manifest.json                        # PWA web app manifest
+    ├── sw.js                                # Service Worker
     │
-    ├── _config.yml
-    ├── index.md
+    ├── templates/
+    │   └── job-template.html                # Base HTML template customized per employer
     │
-    ├── _layouts/
-    │   └── default.html
+    ├── jobs/                                # Hosted on jobs.jobteens.co.uk (separate repo)
+    │   └── {employer}/
+    │       └── {job-number}/
+    │           └── index.html               # Employer-customized HTML job page
     │
-    ├── _jobs/              # Jekyll job collection
-    │   ├── job1.md
-    │   ├── job2.md
-    │   └── job3.md
+    ├── workspaces/                          # Paid tier: {workspace-name}.jobteens.co.uk (separate private repo)
+    │   └── {workspace-name}/
+    │       ├── index.html                   # Dedicated employer careers hub
+    │       └── {job-number}/
+    │           └── index.html               # Job page inside employer's workspace
     │
-    ├── jobs.json
+    ├── bot/
+    │   └── jobs.json                        # Job index used strictly by the Discord bot
     │
     └── assets/
         ├── css/
-        └── js/
+        ├── js/
+        └── img/
+            ├── jobteens-logo.png
+            └── icons/
+                ├── icon-192.png
+                └── icon-512.png
 
 ---
 
 ## How It Works
 
-### 1. Jobs stored as Markdown
+### 1. Jobs built from an HTML template
 
-Each job is a Markdown file in `_jobs/` with YAML front matter. Example metadata (shown as plain text):
+Instead of Markdown files, each job starts from `templates/job-template.html`. The template is customized to the employer's desire to display the exact role details, branding, and job description.
 
-    ---
-    title: "Retail Assistant - Glenfield"
-    company: "FreshMart"
-    location: "Glenfield, Leicester"
-    min_age: 13
-    max_age: 15
-    type: "light-work"
-    permit_required: true
-    ---
+### 2. Hosted on `jobs.jobteens.co.uk` or a Dedicated Workspace
 
-### 2. Jekyll converts them into JSON
+- **Standard Listings (`jobs.jobteens.co.uk/{employer}/{job-number}`):** Finalized HTML job pages are hosted under the `jobs` subdomain organized by employer slug and job number.
+- **Dedicated Employer Workspaces (`{workspace-name}.jobteens.co.uk`):** Employers can apply for a dedicated workspace at an extended cost to host all of their custom HTML job pages under their own branded subdomain.
 
-A Liquid template generates `jobs.json` from the `_jobs` collection so the frontend can fetch all listings.
+### 3. `jobs.json` powers the Discord Bot
 
-### 3. JavaScript filters by age and location
-
-Client-side code fetches `jobs.json` and filters results by the user's selected age and location, showing permit banners or warnings where required.
+`jobs.json` is used **exclusively by the JobTeens Discord bot** (not the main website frontend) to read new listing metadata and post automated job alerts with direct links to `jobs.jobteens.co.uk` or `{workspace-name}.jobteens.co.uk`.
 
 ---
 
 ## Roadmap
 
 - [ ] Age verification UI
-- [ ] Login Page
+- [x] Login Page
 - [x] Location selector (postcode to area)   
-- [ ] Employer dashboard  
+- [ ] Employer dashboard & workspace application flow  
 - [ ] Accessibility mode for neurodivergent applicants  
 
 ---
@@ -115,3 +117,4 @@ Contributions are welcome, especially around accessibility, legal compliance, an
 
 Created by Denis Kuizinas  
 GitHub: https://github.com/d08689390-byte
+Email: buisness.enquires@jobteens.co.uk
