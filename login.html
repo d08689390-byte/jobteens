@@ -235,4 +235,27 @@ title: Log in - JobTeens
       startLogin('gitlab');
     });
   });
+    function getPostLoginRedirect() {
+      const params = new URLSearchParams(window.location.search);
+      const returnToParam = params.get('returnTo') || '';
+      const ref = document.referrer || '';
+      const source = (returnToParam + ' ' + ref).toLowerCase();
+
+      if (source.includes('admin.jobteens.co.uk')) {
+        return 'https://admin.jobteens.co.uk';
+      }
+      if (source.includes('employers.jobteens.co.uk')) {
+        return 'https://employers.jobteens.co.uk';
+      }
+      return 'https://jobteens.co.uk/account';
+    }
+
+    const targetDestination = getPostLoginRedirect();
+    // Save in localStorage so it survives the GitHub OAuth redirect
+    localStorage.setItem('jobteens_return_to', targetDestination);
+
+
+
+
+  
 </script>
