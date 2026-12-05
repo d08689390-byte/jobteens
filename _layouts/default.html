@@ -6,6 +6,8 @@
   <title>{{ page.title | default: "JobTeens" }}</title>
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
   <link rel="icon" type="image/x-icon" href="/assets/img/icons/icon-192.ico">
+  <link rel="manifest" href="/manifest.json">
+
 
   <!-- 1. Load Outside Scripts -->
   <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js"></script>
@@ -127,6 +129,7 @@
   <script type="module" src="{{ '/assets/js/account.js' | relative_url }}"></script>
   <script type="module" src="{{ '/assets/js/messages.js' | relative_url }}"></script>
   <script type="module" src="{{ '/assets/js/main.js' | relative_url }}"></script>
+
 <!-- Adblock Detection Modal -->
 <style>
   .jt-adblock-backdrop {
