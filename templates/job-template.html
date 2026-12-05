@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- =========================================================
+       JOBTEENS METADATA (Read automatically by main.js filters)
+       Edit these values for each new job listing
+       ========================================================= -->
+  <meta name="job:title" content="Weekend Retail & Stock Assistant">
+  <meta name="job:company" content="Employer Name Ltd">
+  <meta name="job:location" content="Hinckley, LE10">
+  <meta name="job:min_age" content="14">
+  <meta name="job:max_age" content="17">
+  <meta name="job:nd_eligible" content="true">
+  <meta name="job:wage" content="8.50">
+  <meta name="job:tags" content="retail, weekend, part-time, customer service">
+
+  <title>Weekend Retail & Stock Assistant — Employer Name Ltd | JobTeens</title>
+  <link rel="icon" type="image/png" href="https://jobteens.co.uk">
+
+  <style>
+    /* =========================================================
+       EMPLOYER CUSTOMIZATION VARIABLES
+       Employers can change --brand-color to match their brand
+       ========================================================= */
+    :root {
+      --brand-color: #011649;
+      --brand-accent: #2563eb;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      background-color: #011649;
+      color: #ffffff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top-bar a {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-bar img {
+      height: 32px;
+      width: auto;
+    }
+
+    /* Employer Custom Banner */
+    .employer-banner {
+      background-color: var(--brand-color);
+      color: #ffffff;
+      padding: 40px 24px;
+      text-align: center;
+    }
+
+    .employer-logo {
+      max-height: 64px;
+      max-width: 200px;
+      margin-bottom: 16px;
+      background: #ffffff;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+
+    .employer-banner h1 {
+      margin: 0 0 8px 0;
+      font-size: 2rem;
+    }
+
+    .employer-banner .company-subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin: 0;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 820px;
+      margin: -24px auto 48px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      margin-bottom: 24px;
+    }
+
+    /* Key Facts Grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 24px;
+    }
+
+    .meta-item span {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .meta-item strong {
+      font-size: 1.05rem;
+      color: var(--text-main);
+    }
+
+    /* UK Youth Compliance Notice */
+    .compliance-box {
+      background-color: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin-bottom: 24px;
+      font-size: 0.95rem;
+    }
+
+    .compliance-box strong {
+      color: #1e40af;
+    }
+
+    /* Job Description Styling (Employer Editable) */
+    .job-description h2 {
+      font-size: 1.25rem;
+      margin-top: 24px;
+      margin-bottom: 10px;
+      color: var(--brand-color);
+    }
+
+    .job-description ul {
+      padding-left: 20px;
+    }
+
+    .job-description li {
+      margin-bottom: 8px;
+    }
+
+    /* Apply Section */
+    .apply-box {
+      text-align: center;
+      padding-top: 12px;
+    }
+
+    .apply-btn {
+      display: inline-block;
+      background-color: var(--brand-accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 14px 32px;
+      border-radius: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .apply-btn:hover {
+      opacity: 0.9;
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      padding-bottom: 32px;
+    }
+
+    .footer a {
+      color: var(--brand-accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- JobTeens Global Bar -->
+  <header class="top-bar">
+    <a href="https://jobteens.co.uk">
+      <img src="https://jobteens.co.uk" alt="JobTeens">
+      <span>← Back to JobTeens</span>
+    </a>
+    <span>Job ID: #001</span>
+  </header>
+
+  <!-- Employer Custom Header -->
+  <section class="employer-banner">
+    <!-- Optional: Employer Logo (remove <img> if not needed) -->
+    <!-- <img src="logo.png" alt="Employer Logo" class="employer-logo"> -->
+    <h1>Weekend Retail & Stock Assistant</h1>
+    <p class="company-subtitle">Employer Name Ltd • Hinckley, LE10</p>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="card">
+
+      <!-- Quick Summary Bar -->
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span>Hourly Pay</span>
+          <strong>£8.50 / hour</strong>
+        </div>
+        <div class="meta-item">
+          <span>Eligible Ages</span>
+          <strong>14–17 (Up to 25 ND)</strong>
+        </div>
+        <div class="meta-item">
+          <span>Hours / Schedule</span>
+          <strong>Saturdays, 6 hrs/week</strong>
+        </div>
+        <div class="meta-item">
+          <span>Location</span>
+          <strong>Hinckley (LE10)</strong>
+        </div>
+      </div>
+
+      <!-- UK Youth Employment Compliance Notice -->
+      <div class="compliance-box">
+        <strong>UK Youth Employment Notice:</strong> Applicants aged 13–15 may only perform light work outside school hours and require a free Child Employment Permit arranged by the employer through the local council.
+      </div>
+
+      <!-- =========================================================
+           EMPLOYER-CUSTOMIZED JOB DESCRIPTION
+           ========================================================= -->
+      <div class="job-description">
+        <h2>About the Role</h2>
+        <p>
+          We are looking for an enthusiastic, reliable young person to join our friendly team on Saturdays. Full training is provided—no previous retail experience is required.
+        </p>
+
+        <h2>What You Will Be Doing</h2>
+        <ul>
+          <li>Restocking shelves and keeping displays tidy</li>
+          <li>Helping customers find items around the shop</li>
+          <li>Assisting with stock deliveries and pricing labels</li>
+        </ul>
+
+        <h2>What We Are Looking For</h2>
+        <ul>
+          <li>Friendly, polite attitude and willingness to learn</li>
+          <li>Punctual and able to travel to Hinckley town centre</li>
+          <li>Good teamwork and communication skills</li>
+        </ul>
+
+        <h2>Perks & Support</h2>
+        <ul>
+          <li>Flexible shift swaps during exam periods (GCSEs / A-Levels)</li>
+          <li>20% staff discount and paid breaks</li>
+          <li>Neurodivergent-friendly onboarding with clear written instructions</li>
+        </ul>
+      </div>
+
+      <!-- Apply Call to Action -->
+      <div class="apply-box">
+        <a href="mailto:jobs@example.co.uk?subject=JobTeens%20Application%20-%20Job%20%23001" class="apply-btn">
+          Apply for This Job
+        </a>
+        <p style="font-size: 0.85rem; color: #64748b; margin-top: 10px;">
+          Remember: Never share bank details or pay money to apply for a job.
+        </p>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    Hosted on <a href="https://jobteens.co.uk">JobTeens.co.uk</a> — Safe UK Youth Employment
+  </footer>
+
+</body>
+</html>
