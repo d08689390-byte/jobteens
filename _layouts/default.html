@@ -8,10 +8,10 @@
   <link rel="icon" type="image/x-icon" href="/assets/img/icons/icon-192.ico">
   <link rel="manifest" href="/manifest.json">
 
-  <!-- 1. Load Outside Scripts -->
-  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js"></script>
+  <!-- 1. Load Outside Scripts (Async/Defer so external ad networks never block page load) -->
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js" defer></script>
   {% include adblock-lib.html %}
-  <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
+  <script id="aclib" type="text/javascript" src="https://acscdn.com/script/aclib.js" async></script>
 
   <!-- 2. Shared Auth0 Initialization -->
   <script>
@@ -21,8 +21,25 @@
       window.location.replace(savedReturn);
     }
 
+    function waitForAuth0(timeoutMs = 5000) {
+      return new Promise((resolve, reject) => {
+        if (window.auth0) return resolve(window.auth0);
+        const start = Date.now();
+        const timer = setInterval(() => {
+          if (window.auth0) {
+            clearInterval(timer);
+            resolve(window.auth0);
+          } else if (Date.now() - start > timeoutMs) {
+            clearInterval(timer);
+            reject(new Error('Auth0 SDK timed out'));
+          }
+        }, 50);
+      });
+    }
+
     window.auth0Promise = (async () => {
-      const client = await auth0.createAuth0Client({
+      const auth0Lib = await waitForAuth0();
+      const client = await auth0Lib.createAuth0Client({
         domain: 'dev-yvlegzq228y4jjem.uk.auth0.com',
         clientId: '7RVrz4QVQnx5KYvWQgbFgAqpYrgmK19I',
         cacheLocation: 'localstorage',
@@ -61,24 +78,31 @@
       }
 
       return client;
-    })();
+    })().catch(err => {
+      console.warn('Auth0 initialization skipped:', err);
+      return null;
+    });
 
     async function authLogin(options = {}) {
       const client = await window.auth0Promise;
-      await client.loginWithRedirect(options);
+      if (client) await client.loginWithRedirect(options);
     }
 
     async function authLogout() {
       const client = await window.auth0Promise;
-      await client.logout({
-        logoutParams: { returnTo: window.location.origin }
-      });
+      if (client) {
+        await client.logout({
+          logoutParams: { returnTo: window.location.origin }
+        });
+      }
     }
   </script>
 
-  <!-- 3. Ad Gap Hider Script -->
+  <!-- 3. Ad Gap Hider Script (Scoped to side rails only so it doesn't loop on global DOM mutations) -->
   <script>
     (function () {
+      let debounceTimer = null;
+
       function updateAdSlots() {
         document.querySelectorAll('.jt-ad-slot').forEach(slot => {
           const media = slot.querySelector('iframe, img, object, embed');
@@ -99,13 +123,19 @@
         });
       }
 
+      function scheduleUpdate() {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(updateAdSlots, 250);
+      }
+
       window.addEventListener('DOMContentLoaded', () => {
-        const observer = new MutationObserver(updateAdSlots);
-        observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+        const observer = new MutationObserver(scheduleUpdate);
+        document.querySelectorAll('.jt-ad-slot').forEach(slot => {
+          observer.observe(slot, { childList: true, subtree: true });
+        });
 
         setTimeout(updateAdSlots, 1000);
-        setTimeout(updateAdSlots, 2500);
-        setTimeout(updateAdSlots, 5000);
+        setTimeout(updateAdSlots, 3000);
       });
     })();
   </script>
@@ -130,29 +160,39 @@
 
   {{ content }}
 
-  <!-- Adcash Zone Triggers -->
+  <!-- Adcash Zone Triggers (Wait until aclib.js finishes loading asynchronously) -->
   <script type="text/javascript">
-    if (window.aclib) {
-      aclib.runBanner({
-        zoneId: '{{ site.adcash_left_skyscraper_zone_id | default: "YOUR_LEFT_120X600_ZONE_ID" }}',
-        renderIn: '#jtLeftSkyscraper'
-      });
+    (function () {
+      function initAdcash() {
+        if (!window.aclib) return false;
 
-      aclib.runBanner({
-        zoneId: '{{ site.adcash_right_skyscraper_zone_id | default: "YOUR_RIGHT_120X600_ZONE_ID" }}',
-        renderIn: '#jtRightSkyscraper'
-      });
+        const leftZone = '{{ site.adcash_left_skyscraper_zone_id | default: "YOUR_LEFT_120X600_ZONE_ID" }}';
+        const rightZone = '{{ site.adcash_right_skyscraper_zone_id | default: "YOUR_RIGHT_120X600_ZONE_ID" }}';
+        const rectZone = '{{ site.adcash_side_rect_zone_id | default: "YOUR_SIDE_300X250_ZONE_ID" }}';
 
-      aclib.runBanner({
-        zoneId: '{{ site.adcash_side_rect_zone_id | default: "YOUR_SIDE_300X250_ZONE_ID" }}',
-        renderIn: '#jtRightRect'
-      });
+        if (!leftZone.startsWith('YOUR_')) {
+          aclib.runBanner({ zoneId: leftZone, renderIn: '#jtLeftSkyscraper' });
+        }
+        if (!rightZone.startsWith('YOUR_')) {
+          aclib.runBanner({ zoneId: rightZone, renderIn: '#jtRightSkyscraper' });
+        }
+        if (!rectZone.startsWith('YOUR_')) {
+          aclib.runBanner({ zoneId: rectZone, renderIn: '#jtRightRect' });
+        }
 
-      aclib.runVideoSlider({
-        zoneId: '12522486',
-        renderPosition: 'bottom-right'
-      });
-    }
+        aclib.runVideoSlider({
+          zoneId: '12522486',
+          renderPosition: 'bottom-right'
+        });
+
+        return true;
+      }
+
+      const aclibScript = document.getElementById('aclib');
+      if (!initAdcash() && aclibScript) {
+        aclibScript.addEventListener('load', initAdcash);
+      }
+    })();
   </script>
 
   <!-- App Modules -->
@@ -415,14 +455,20 @@
           return false;
         }
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3000);
+
         try {
-          await fetch('https://acscdn.com', {
+          await fetch('https://acscdn.com/script/aclib.js', {
             method: 'HEAD',
             mode: 'no-cors',
-            cache: 'no-store'
+            cache: 'no-store',
+            signal: controller.signal
           });
+          clearTimeout(timeoutId);
           return false;
         } catch (e) {
+          clearTimeout(timeoutId);
           return true;
         }
       }
@@ -440,7 +486,7 @@
         }
       }
 
-      window.addEventListener('load', () => setTimeout(detectAdblocker, 800));
+      window.addEventListener('load', () => setTimeout(detectAdblocker, 1200));
     })();
   </script>
 
