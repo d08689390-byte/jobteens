@@ -125,7 +125,7 @@ title: JobTeens
     font-size: 1.05rem;
   }
 
-  /* Filter Section */
+  /* Filter & Listings Cards */
   .jt-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -193,29 +193,72 @@ title: JobTeens
     background-color: #4752c4;
   }
 
- .jt-desktop-skyscraper {
-    display: none;
-    width: 120px;
-    height: 600px;
-    overflow: hidden;
-  }
-  @media (min-width: 1100px) {
-    .jt-desktop-skyscraper {
-      display: block;
-    }
-  }
-  .jt-ad-slot {
-    height: 0;
-    min-height: 0;
-    margin: 0 auto;
-    padding: 0;
-    overflow: hidden;
-    text-align: center;
+  /* Fixed Side Ad Rails (120x600 Left, 300x250 Right) */
+  .jt-side-rail {
+    position: fixed;
+    top: 96px;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    pointer-events: none;
   }
 
-  .jt-ad-slot.has-ad {
-    height: auto;
-    margin: 1.5rem auto;
+  .jt-side-rail-left {
+    left: 12px;
+    align-items: flex-start;
+  }
+
+  .jt-side-rail-right {
+    right: 12px;
+    align-items: flex-end;
+  }
+
+  .jt-side-unit {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: hidden;
+    pointer-events: auto;
+  }
+
+  .jt-desktop-skyscraper {
+    width: 120px;
+  }
+
+  .jt-desktop-skyscraper.has-ad {
+    min-height: 600px;
+  }
+
+  .jt-side-banner-rect {
+    width: 300px;
+  }
+
+  .jt-side-banner-rect.has-ad {
+    min-height: 250px;
+  }
+
+  /* Hide empty side slots cleanly without breaking iframe height detection */
+  .jt-side-unit:not(.has-ad) {
+    visibility: hidden;
+    opacity: 0;
+    height: 0;
+    min-height: 0;
+    pointer-events: none;
+  }
+
+  /* Hide 120x600 left skyscraper on screens narrower than 1320px so it never overlaps the 1040px container */
+  @media (max-width: 1319px) {
+    .jt-side-rail-left {
+      display: none !important;
+    }
+  }
+
+  /* Hide 300x250 right banner on screens narrower than 1680px so it never overlaps the 1040px container */
+  @media (max-width: 1679px) {
+    .jt-side-rail-right {
+      display: none !important;
+    }
   }
 
   /* Collapse any empty/unfilled Adcash containers anywhere on the page */
@@ -228,8 +271,17 @@ title: JobTeens
     margin: 0 !important;
     padding: 0 !important;
   }
-  
 </style>
+
+<!-- Left Side Skyscraper (120x600) -->
+<aside class="jt-side-rail jt-side-rail-left" aria-label="Left Advertisement">
+  <div id="jtLeftSkyscraper" class="jt-ad-slot jt-side-unit jt-desktop-skyscraper"></div>
+</aside>
+
+<!-- Right Side Rectangle Banner (300x250) -->
+<aside class="jt-side-rail jt-side-rail-right" aria-label="Right Advertisement">
+  <div id="jtRightBanner" class="jt-ad-slot jt-side-unit jt-side-banner-rect"></div>
+</aside>
 
 <div class="jt-container">
   <!-- Top Bar with Single Employer Button Next to Login/Sign Up -->
@@ -258,17 +310,6 @@ title: JobTeens
     <h1>JobTeens</h1>
     <p>Welcome to JobTeens — a UK-focused job board for ages 13–17 (and up to 25 for neurodivergent applicants).</p>
   </section>
-
-<div class="jt-ad-banner" style="width: 300px; height: 250px; margin: 2rem auto; overflow: hidden; text-align: center;">
-  <script type="text/javascript">
-    if (window.aclib) {
-      aclib.runBanner({
-        zoneId: '12522458'
-      });
-    }
-  </script>
-</div>
-
 
   <!-- Filter Jobs -->
   <section class="jt-card">
@@ -313,15 +354,7 @@ title: JobTeens
       </div>
     </form>
   </section>
-<div class="jt-desktop-skyscraper">
-  <script type="text/javascript">
-    if (window.aclib) {
-      aclib.runBanner({
-        zoneId: '12522490'
-      });
-    }
-  </script>
-</div>
+
   <!-- Job Listings -->
   <section class="jt-card">
     <h2>Job Listings</h2>
@@ -337,6 +370,48 @@ title: JobTeens
   </div>
 </div>
 
+<!-- Adcash Side Banners & Slot Visibility -->
+<script type="text/javascript">
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.aclib) {
+      aclib.runBanner({
+        zoneId: '12522490',
+        renderIn: '#jtLeftSkyscraper'
+      });
+
+      aclib.runBanner({
+        zoneId: '12522458',
+        renderIn: '#jtRightBanner'
+      });
+    }
+
+    function updateSideAdSlots() {
+      document.querySelectorAll('.jt-side-unit').forEach((slot) => {
+        const media = slot.querySelector('iframe, img, object, embed');
+        if (!media) {
+          slot.classList.remove('has-ad');
+          return;
+        }
+        const attrH = parseInt(media.getAttribute('height') || '0', 10);
+        const styleH = parseInt(media.style.height || '0', 10);
+        const computedH = media.offsetHeight;
+        if (attrH > 20 || styleH > 20 || computedH > 20) {
+          slot.classList.add('has-ad');
+        } else {
+          slot.classList.remove('has-ad');
+        }
+      });
+    }
+
+    const observer = new MutationObserver(updateSideAdSlots);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+    setTimeout(updateSideAdSlots, 1000);
+    setTimeout(updateSideAdSlots, 2500);
+    setTimeout(updateSideAdSlots, 5000);
+  });
+</script>
+
+<!-- Auth Navigation Visibility -->
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const userNav = document.getElementById('userNav');
@@ -349,6 +424,7 @@ title: JobTeens
         Object.keys(localStorage).some(k => k.startsWith('@@auth0spajs@@') || k.startsWith('com.auth0.auth')) ||
         (loginBtn && loginBtn.style.display === 'none');
 
+      userNav.classList.toggle('is-logged-in', hasSession);
       userNav.style.display = hasSession ? 'flex' : 'none';
     }
 
@@ -358,7 +434,7 @@ title: JobTeens
   });
 </script>
 
-
+<!-- Service Worker Registration -->
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -368,5 +444,3 @@ title: JobTeens
     });
   }
 </script>
-
-
