@@ -11,3 +11,6 @@ collections:
 exclude:
   - Gemfile
   - Gemfile.lock
+
+adcash_left_banner_zone_id: "12522490"
+adcash_right_banner_zone_id: "12533366"
