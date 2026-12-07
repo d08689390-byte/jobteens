@@ -9,8 +9,9 @@
   <link rel="manifest" href="/manifest.json">
 
   <!-- 1. Load Outside Scripts -->
-  <script src="https://auth0.com"></script>
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js"></script>
   {% include adblock-lib.html %}
+  <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
 
   <!-- 2. Shared Auth0 Initialization -->
   <script>
@@ -22,7 +23,7 @@
 
     window.auth0Promise = (async () => {
       const client = await auth0.createAuth0Client({
-        domain: 'auth0.com',
+        domain: 'dev-yvlegzq228y4jjem.uk.auth0.com',
         clientId: '7RVrz4QVQnx5KYvWQgbFgAqpYrgmK19I',
         cacheLocation: 'localstorage',
         authorizationParams: {
@@ -116,32 +117,37 @@
     </a>
   </header>
 
-  <!-- Left Side Skyscraper Banner (160x600) -->
-  <aside id="jtLeftSkyscraper" class="jt-ad-slot jt-desktop-skyscraper jt-skyscraper-left" aria-label="Advertisement">
-    <script type="text/javascript">
-      if (window.aclib) {
-        aclib.runBanner({
-          zoneId: '{{ site.adcash_left_banner_zone_id | default: "YOUR_LEFT_BANNER_ZONE_ID" }}',
-        });
-      }
-    </script>
+  <!-- Left Sidebar: 120x600 Skyscraper -->
+  <aside class="jt-side-rail jt-side-rail-left" aria-label="Left Advertisement">
+    <div id="jtLeftSkyscraper" class="jt-ad-slot jt-side-unit jt-skyscraper-120"></div>
   </aside>
 
-  <!-- Right Side Skyscraper Banner (160x600) -->
-  <aside id="jtRightSkyscraper" class="jt-ad-slot jt-desktop-skyscraper jt-skyscraper-right" aria-label="Advertisement">
-    <script type="text/javascript">
-      if (window.aclib) {
-        aclib.runBanner({
-          zoneId: '{{ site.adcash_right_banner_zone_id | default: "YOUR_RIGHT_BANNER_ZONE_ID" }}',
-        });
-      }
-    </script>
+  <!-- Right Sidebar: 120x600 Skyscraper + 300x250 Rectangle -->
+  <aside class="jt-side-rail jt-side-rail-right" aria-label="Right Advertisements">
+    <div id="jtRightSkyscraper" class="jt-ad-slot jt-side-unit jt-skyscraper-120"></div>
+    <div id="jtRightRect" class="jt-ad-slot jt-side-unit jt-rect-300"></div>
   </aside>
 
   {{ content }}
 
+  <!-- Adcash Zone Triggers -->
   <script type="text/javascript">
     if (window.aclib) {
+      aclib.runBanner({
+        zoneId: '{{ site.adcash_left_skyscraper_zone_id | default: "YOUR_LEFT_120X600_ZONE_ID" }}',
+        renderIn: '#jtLeftSkyscraper'
+      });
+
+      aclib.runBanner({
+        zoneId: '{{ site.adcash_right_skyscraper_zone_id | default: "YOUR_RIGHT_120X600_ZONE_ID" }}',
+        renderIn: '#jtRightSkyscraper'
+      });
+
+      aclib.runBanner({
+        zoneId: '{{ site.adcash_side_rect_zone_id | default: "YOUR_SIDE_300X250_ZONE_ID" }}',
+        renderIn: '#jtRightRect'
+      });
+
       aclib.runVideoSlider({
         zoneId: '12522486',
         renderPosition: 'bottom-right'
@@ -158,35 +164,61 @@
 
   <!-- Layout & Adblock Detection Styles -->
   <style>
-    /* Desktop Side Skyscraper Banners */
-    .jt-desktop-skyscraper {
+    /* Fixed Left & Right Side Rails */
+    .jt-side-rail {
       position: fixed;
       top: 96px;
-      width: 160px;
-      min-height: 600px;
       z-index: 900;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      pointer-events: none;
+    }
+
+    .jt-side-rail-left {
+      left: 12px;
       align-items: flex-start;
     }
 
-    .jt-skyscraper-left {
-      left: 12px;
-    }
-
-    .jt-skyscraper-right {
+    .jt-side-rail-right {
       right: 12px;
+      align-items: flex-end;
     }
 
-    /* Keep sidebars invisible until Adcash renders an iframe, without breaking height measurement */
-    .jt-desktop-skyscraper:not(.has-ad) {
+    .jt-side-unit {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      pointer-events: auto;
+    }
+
+    .jt-skyscraper-120 {
+      width: 120px;
+    }
+
+    .jt-skyscraper-120.has-ad {
+      min-height: 600px;
+    }
+
+    .jt-rect-300 {
+      width: 300px;
+    }
+
+    .jt-rect-300.has-ad {
+      min-height: 250px;
+    }
+
+    /* Keep empty side units invisible without breaking iframe height detection */
+    .jt-side-unit:not(.has-ad) {
       visibility: hidden;
       opacity: 0;
+      height: 0;
+      min-height: 0;
       pointer-events: none;
     }
 
     /* Collapse inline ad slots when empty */
-    .jt-ad-slot:not(.jt-desktop-skyscraper):not(.has-ad) {
+    .jt-ad-slot:not(.jt-side-unit):not(.has-ad) {
       display: none !important;
       height: 0 !important;
       margin: 0 !important;
@@ -194,9 +226,16 @@
       overflow: hidden !important;
     }
 
-    /* Hide side banners on laptops, tablets, and phones so they never overlap page content */
-    @media (max-width: 1360px) {
-      .jt-desktop-skyscraper {
+    /* Hide 300x250 side banner below 1560px so it never overlaps central content */
+    @media (max-width: 1559px) {
+      .jt-rect-300 {
+        display: none !important;
+      }
+    }
+
+    /* Hide 120x600 skyscrapers on laptops, tablets, and phones */
+    @media (max-width: 1279px) {
+      .jt-side-rail {
         display: none !important;
       }
     }
