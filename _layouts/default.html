@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | default: "JobTeens" }}</title>
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="icon" type="image/x-icon" href="/assets/img/icons/icon-192.ico">
+  <link rel="manifest" href="/manifest.json">
+
+  <!-- 1. Load Outside Scripts -->
+  <script src="https://auth0.com"></script>
+  {% include adblock-lib.html %}
+
+  <!-- 2. Shared Auth0 Initialization -->
+  <script>
+    const savedReturn = localStorage.getItem('jobteens_return_to');
+    if (savedReturn && window.location.pathname === '/') {
+      localStorage.removeItem('jobteens_return_to');
+      window.location.replace(savedReturn);
+    }
+
+    window.auth0Promise = (async () => {
+      const client = await auth0.createAuth0Client({
+        domain: 'auth0.com',
+        clientId: '7RVrz4QVQnx5KYvWQgbFgAqpYrgmK19I',
+        cacheLocation: 'localstorage',
+        authorizationParams: {
+          redirect_uri: window.location.origin
+        }
+      });
+
+      // Handle Auth0 errors in URL
+      if (window.location.search.includes('error=')) {
+        const params = new URLSearchParams(window.location.search);
+        alert(`Authentication Error: ${params.get('error_description') || params.get('error')}`);
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+
+      // Handle redirect callback after login/signup
+      if (window.location.search.includes('code=') && window.location.search.includes('state=')) {
+        await client.handleRedirectCallback();
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+
+      // Toggle header/nav items based on auth state once DOM is ready
+      const updateAuthElements = async () => {
+        const isAuthenticated = await client.isAuthenticated();
+        document.querySelectorAll('.auth-logged-in').forEach(el => el.hidden = !isAuthenticated);
+        document.querySelectorAll('.auth-logged-out').forEach(el => el.hidden = isAuthenticated);
+
+        const userNav = document.getElementById('userNav');
+        if (userNav) userNav.style.display = isAuthenticated ? 'flex' : 'none';
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', updateAuthElements);
+      } else {
+        await updateAuthElements();
+      }
+
+      return client;
+    })();
+
+    async function authLogin(options = {}) {
+      const client = await window.auth0Promise;
+      await client.loginWithRedirect(options);
+    }
+
+    async function authLogout() {
+      const client = await window.auth0Promise;
+      await client.logout({
+        logoutParams: { returnTo: window.location.origin }
+      });
+    }
+  </script>
+
+  <!-- 3. Ad Gap Hider Script -->
+  <script>
+    (function () {
+      function updateAdSlots() {
+        document.querySelectorAll('.jt-ad-slot').forEach(slot => {
+          const media = slot.querySelector('iframe, img, object, embed');
+          if (!media) {
+            slot.classList.remove('has-ad');
+            return;
+          }
+
+          const attrH = parseInt(media.getAttribute('height') || '0', 10);
+          const styleH = parseInt(media.style.height || '0', 10);
+          const computedH = media.offsetHeight;
+
+          if (attrH > 20 || styleH > 20 || computedH > 20) {
+            slot.classList.add('has-ad');
+          } else {
+            slot.classList.remove('has-ad');
+          }
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        const observer = new MutationObserver(updateAdSlots);
+        observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+
+        setTimeout(updateAdSlots, 1000);
+        setTimeout(updateAdSlots, 2500);
+        setTimeout(updateAdSlots, 5000);
+      });
+    })();
+  </script>
+</head>
+<body>
+  <header id="site-header">
+    <a href="{{ '/' | relative_url }}" id="logo-link">
+      <img src="{{ '/assets/img/jobteens-logo.png' | relative_url }}" alt="JobTeens Logo" id="jobteens-logo">
+    </a>
+  </header>
+
+  <!-- Left Side Skyscraper Banner (160x600) -->
+  <aside id="jtLeftSkyscraper" class="jt-ad-slot jt-desktop-skyscraper jt-skyscraper-left" aria-label="Advertisement">
+    <script type="text/javascript">
+      if (window.aclib) {
+        aclib.runBanner({
+          zoneId: '{{ site.adcash_left_banner_zone_id | default: "YOUR_LEFT_BANNER_ZONE_ID" }}',
+        });
+      }
+    </script>
+  </aside>
+
+  <!-- Right Side Skyscraper Banner (160x600) -->
+  <aside id="jtRightSkyscraper" class="jt-ad-slot jt-desktop-skyscraper jt-skyscraper-right" aria-label="Advertisement">
+    <script type="text/javascript">
+      if (window.aclib) {
+        aclib.runBanner({
+          zoneId: '{{ site.adcash_right_banner_zone_id | default: "YOUR_RIGHT_BANNER_ZONE_ID" }}',
+        });
+      }
+    </script>
+  </aside>
+
+  {{ content }}
+
+  <script type="text/javascript">
+    if (window.aclib) {
+      aclib.runVideoSlider({
+        zoneId: '12522486',
+        renderPosition: 'bottom-right'
+      });
+    }
+  </script>
+
+  <!-- App Modules -->
+  <script type="module" src="{{ '/assets/js/jobs-data.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script type="module" src="{{ '/assets/js/auth.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/js/account.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/js/messages.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/js/main.js' | relative_url }}"></script>
+
+  <!-- Layout & Adblock Detection Styles -->
+  <style>
+    /* Desktop Side Skyscraper Banners */
+    .jt-desktop-skyscraper {
+      position: fixed;
+      top: 96px;
+      width: 160px;
+      min-height: 600px;
+      z-index: 900;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .jt-skyscraper-left {
+      left: 12px;
+    }
+
+    .jt-skyscraper-right {
+      right: 12px;
+    }
+
+    /* Keep sidebars invisible until Adcash renders an iframe, without breaking height measurement */
+    .jt-desktop-skyscraper:not(.has-ad) {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Collapse inline ad slots when empty */
+    .jt-ad-slot:not(.jt-desktop-skyscraper):not(.has-ad) {
+      display: none !important;
+      height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+
+    /* Hide side banners on laptops, tablets, and phones so they never overlap page content */
+    @media (max-width: 1360px) {
+      .jt-desktop-skyscraper {
+        display: none !important;
+      }
+    }
+
+    /* Prevent main/section containers from stretching vertical space between cards */
+    main,
+    .container,
+    .main-content {
+      min-height: auto !important;
+      justify-content: flex-start !important;
+    }
+
+    section {
+      margin-top: 1.25rem !important;
+      margin-bottom: 1.25rem !important;
+    }
+
+    /* Adblock Detection Modal */
+    .jt-adblock-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 2147483647;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .jt-adblock-backdrop.visible {
+      display: flex;
+    }
+
+    .jt-adblock-modal {
+      background: #ffffff;
+      color: #1e293b;
+      max-width: 440px;
+      width: 100%;
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+
+    .jt-adblock-modal h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.3rem;
+      color: #0f172a;
+    }
+
+    .jt-adblock-modal p {
+      margin: 0 0 1.5rem;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: #475569;
+    }
+
+    .jt-adblock-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    .jt-adblock-btn {
+      flex: 1;
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .jt-adblock-btn-yes {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .jt-adblock-btn-yes:hover {
+      background-color: #1d4ed8;
+    }
+
+    .jt-adblock-btn-no {
+      background-color: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .jt-adblock-btn-no:hover {
+      background-color: #e2e8f0;
+    }
+  </style>
+
+  <div id="jtAdblockBackdrop" class="jt-adblock-backdrop" role="dialog" aria-modal="true" aria-labelledby="jtAdblockTitle">
+    <div class="jt-adblock-modal">
+      <h2 id="jtAdblockTitle">Adblocker Detected</h2>
+      <p>We have detected that you are using an adblocker, please disable this on our website as ads are the only way we can make funds at the moment to support jobteens!</p>
+      <div class="jt-adblock-actions">
+        <button type="button" id="jtAdblockYesBtn" class="jt-adblock-btn jt-adblock-btn-yes">Yes</button>
+        <button type="button" id="jtAdblockNoBtn" class="jt-adblock-btn jt-adblock-btn-no">No</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DISMISS_KEY = 'jt_adblock_dismiss_until';
+      const DISMISS_MS = 24 * 60 * 60 * 1000;
+      const backdrop = document.getElementById('jtAdblockBackdrop');
+      const yesBtn = document.getElementById('jtAdblockYesBtn');
+      const noBtn = document.getElementById('jtAdblockNoBtn');
+
+      function isDismissed() {
+        try {
+          const until = Number(localStorage.getItem(DISMISS_KEY) || 0);
+          if (until && Date.now() < until) return true;
+          if (until) localStorage.removeItem(DISMISS_KEY);
+        } catch (e) {}
+        return false;
+      }
+
+      function showModal() {
+        if (isDismissed()) return;
+        backdrop.classList.add('visible');
+      }
+
+      yesBtn.addEventListener('click', () => {
+        try {
+          localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_MS));
+        } catch (e) {}
+        backdrop.classList.remove('visible');
+      });
+
+      noBtn.addEventListener('click', () => {
+        window.location.href = 'https://google.com';
+      });
+
+      function checkCosmeticBlock() {
+        return new Promise((resolve) => {
+          const bait = document.createElement('div');
+          bait.className = 'adsbox pub_300x250 pub_728x90 textads';
+          bait.setAttribute('aria-hidden', 'true');
+          bait.innerHTML = '&nbsp;';
+          bait.style.cssText = 'position:absolute;left:-10000px;top:-1000px;width:1px;height:1px;pointer-events:none;';
+          document.body.appendChild(bait);
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              const style = window.getComputedStyle(bait);
+              const rect = bait.getBoundingClientRect();
+              const blocked =
+                !document.body.contains(bait) ||
+                style.display === 'none' ||
+                style.visibility === 'hidden' ||
+                rect.height === 0 ||
+                rect.width === 0;
+              bait.remove();
+              resolve(blocked);
+            });
+          });
+        });
+      }
+
+      async function checkNetworkBlock() {
+        if (!navigator.onLine) return false;
+
+        try {
+          const localRes = await fetch("{{ '/assets/img/jobteens-logo.png' | relative_url }}", {
+            method: 'HEAD',
+            cache: 'no-store'
+          });
+          if (!localRes.ok) return false;
+        } catch (e) {
+          return false;
+        }
+
+        try {
+          await fetch('https://acscdn.com', {
+            method: 'HEAD',
+            mode: 'no-cors',
+            cache: 'no-store'
+          });
+          return false;
+        } catch (e) {
+          return true;
+        }
+      }
+
+      async function detectAdblocker() {
+        if (isDismissed() || document.visibilityState !== 'visible') return;
+
+        const [cosmeticBlocked, networkBlocked] = await Promise.all([
+          checkCosmeticBlock(),
+          checkNetworkBlock()
+        ]);
+
+        if (cosmeticBlocked && networkBlocked) {
+          showModal();
+        }
+      }
+
+      window.addEventListener('load', () => setTimeout(detectAdblocker, 800));
+    })();
+  </script>
+
+  <!-- Apply Website Builder Configuration -->
+  <script type="module">
+    import { siteConfig } from "{{ '/assets/js/site-config.js' | relative_url }}?v={{ site.time | date: '%s' }}";
+    if (siteConfig) {
+      if (siteConfig.announcement) {
+        const bar = document.createElement('div');
+        bar.textContent = siteConfig.announcement;
+        bar.style.cssText = 'background:#dbeafe;color:#1e40af;text-align:center;padding:0.6rem 1rem;font-weight:600;font-size:0.9rem;';
+        document.body.prepend(bar);
+      }
+      const h1 = document.querySelector('main h1, h1');
+      if (h1 && siteConfig.heroTitle) h1.textContent = siteConfig.heroTitle;
+
+      const sub = h1 ? h1.nextElementSibling : null;
+      if (sub && sub.tagName === 'P' && siteConfig.heroSubtitle) sub.textContent = siteConfig.heroSubtitle;
+
+      if (siteConfig.primaryColor) {
+        document.documentElement.style.setProperty('--primary-color', siteConfig.primaryColor);
+        document.querySelectorAll('button[type="submit"], .btn-primary').forEach(b => b.style.backgroundColor = siteConfig.primaryColor);
+      }
+      if (siteConfig.discordUrl) {
+        document.querySelectorAll('a[href*="discord"]').forEach(a => a.href = siteConfig.discordUrl);
+      }
+    }
+  </script>
+</body>
+</html>
