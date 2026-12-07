@@ -1,349 +1,201 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page.title | default: "JobTeens" }}</title>
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
-  <link rel="icon" type="image/x-icon" href="/assets/img/icons/icon-192.ico">
-  <link rel="manifest" href="/manifest.json">
-
-
-  <!-- 1. Load Outside Scripts -->
-  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js"></script>
   <script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
+  {% include adblock-lib.html %}
 
-  <!-- 2. Shared Auth0 Initialization -->
-  <script>
-  const savedReturn = localStorage.getItem('jobteens_return_to');
-  if (savedReturn && window.location.pathname === '/') {
-    localStorage.removeItem('jobteens_return_to');
-    window.location.replace(savedReturn);
-  }
-
-    window.auth0Promise = (async () => {
-      const client = await auth0.createAuth0Client({
-        domain: 'dev-yvlegzq228y4jjem.uk.auth0.com',
-        clientId: '7RVrz4QVQnx5KYvWQgbFgAqpYrgmK19I',
-        cacheLocation: 'localstorage',
-        authorizationParams: {
-          redirect_uri: window.location.origin
-        }
-      });
-
-      // Handle Auth0 errors in URL
-      if (window.location.search.includes('error=')) {
-        const params = new URLSearchParams(window.location.search);
-        alert(`Authentication Error: ${params.get('error_description') || params.get('error')}`);
-        window.history.replaceState({}, '', window.location.pathname);
-      }
-
-      // Handle redirect callback after login/signup
-      if (window.location.search.includes('code=') && window.location.search.includes('state=')) {
-        await client.handleRedirectCallback();
-        window.history.replaceState({}, '', window.location.pathname);
-      }
-
-      // Toggle header/nav items based on auth state once DOM is ready
-      const updateAuthElements = async () => {
-        const isAuthenticated = await client.isAuthenticated();
-        document.querySelectorAll('.auth-logged-in').forEach(el => el.hidden = !isAuthenticated);
-        document.querySelectorAll('.auth-logged-out').forEach(el => el.hidden = isAuthenticated);
-
-        const userNav = document.getElementById('userNav');
-        if (userNav) userNav.style.display = isAuthenticated ? 'flex' : 'none';
-      };
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', updateAuthElements);
-      } else {
-        await updateAuthElements();
-      }
-
-      return client;
-    })();
-
-    // Helper functions for buttons across all pages
-    async function authLogin(options = {}) {
-      const client = await window.auth0Promise;
-      await client.loginWithRedirect(options);
+  <style>
+    .adblock-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
     }
-
-    async function authLogout() {
-      const client = await window.auth0Promise;
-      await client.logout({
-        logoutParams: { returnTo: window.location.origin }
-      });
+    .adblock-overlay[hidden] {
+      display: none;
     }
-  </script>
-<!-- 3. Ad Gap Hider Script -->
-<script>
-  (function () {
-    function updateAdSlots() {
-      document.querySelectorAll('.jt-ad-slot').forEach(slot => {
-        const media = slot.querySelector('iframe, img, object, embed');
-        if (!media) {
-          slot.classList.remove('has-ad');
-          return;
-        }
-
-        const attrW = parseInt(media.getAttribute('width') || '0', 10);
-        const attrH = parseInt(media.getAttribute('height') || '0', 10);
-        const computedH = media.offsetHeight;
-
-        // Only expand if Adcash set a real ad height (> 20px)
-        if (attrH > 20 || computedH > 20) {
-          slot.classList.add('has-ad');
-        } else {
-          slot.classList.remove('has-ad');
-        }
-      });
+    .adblock-modal {
+      background: #ffffff;
+      color: #111827;
+      max-width: 440px;
+      width: 100%;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      text-align: center;
     }
-
-    const observer = new MutationObserver(updateAdSlots);
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
-
-    setTimeout(updateAdSlots, 1000);
-    setTimeout(updateAdSlots, 2500);
-    setTimeout(updateAdSlots, 5000);
-  })();
-</script>
-
-  
+    .adblock-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 1.25rem;
+    }
+    .adblock-actions button {
+      padding: 0.5rem 1.25rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #adblock-yes {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    #adblock-no {
+      background: #e5e7eb;
+      color: #111827;
+    }
+  </style>
 </head>
 <body>
-  <header id="site-header">
-    <a href="{{ '/' | relative_url }}" id="logo-link">
-      <img src="{{ '/assets/img/jobteens-logo.png' | relative_url }}" alt="JobTeens Logo" id="jobteens-logo">
+  <header>
+    <a href="{{ '/' | relative_url }}">
+      <img src="{{ '/assets/img/jobteens-logo.png' | relative_url }}" alt="JobTeens Logo">
     </a>
   </header>
 
-  {{ content }}
+  <main>
+    {{ content }}
+  </main>
 
-<script type="text/javascript">
-  if (window.aclib) {
-    aclib.runVideoSlider({
-      zoneId: '12522486',
-      renderPosition: 'bottom-right'
-    });
-  }
-</script>
-
-  <!-- App Modules -->
-  <script type="module" src="{{ '/assets/js/jobs-data.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
-  <script type="module" src="{{ '/assets/js/auth.js' | relative_url }}"></script>
-  <script type="module" src="{{ '/assets/js/account.js' | relative_url }}"></script>
-  <script type="module" src="{{ '/assets/js/messages.js' | relative_url }}"></script>
-  <script type="module" src="{{ '/assets/js/main.js' | relative_url }}"></script>
-
-<!-- Adblock Detection Modal -->
-<style>
-  .jt-adblock-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.72);
-    z-index: 2147483647;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  }
-
-  .jt-adblock-backdrop.visible {
-    display: flex;
-  }
-
-  .jt-adblock-modal {
-    background: #ffffff;
-    color: #1e293b;
-    max-width: 440px;
-    width: 100%;
-    border-radius: 12px;
-    padding: 1.75rem;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
-    text-align: center;
-    border: 1px solid #e2e8f0;
-  }
-
-  .jt-adblock-modal h2 {
-    margin: 0 0 0.75rem;
-    font-size: 1.3rem;
-    color: #0f172a;
-  }
-
-  .jt-adblock-modal p {
-    margin: 0 0 1.5rem;
-    font-size: 0.98rem;
-    line-height: 1.55;
-    color: #475569;
-  }
-
-  .jt-adblock-actions {
-    display: flex;
-    gap: 0.75rem;
-    justify-content: center;
-  }
-
-  .jt-adblock-btn {
-    flex: 1;
-    padding: 0.65rem 1rem;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    transition: background-color 0.15s ease;
-  }
-
-  .jt-adblock-btn-yes {
-    background-color: #2563eb;
-    color: #ffffff;
-  }
-
-  .jt-adblock-btn-yes:hover {
-    background-color: #1d4ed8;
-  }
-
-  .jt-adblock-btn-no {
-    background-color: #f1f5f9;
-    color: #334155;
-    border: 1px solid #cbd5e1;
-  }
-
-  .jt-adblock-btn-no:hover {
-    background-color: #e2e8f0;
-  }
-/* 1. Kill any 0-fill ad containers, 120x600 vertical gaps, or empty Adcash wrappers */
-.jt-ad-slot:not(.has-ad),
-.jt-desktop-skyscraper:not(.has-ad),
-div[id^="ac-"],
-div[class*="ad-"],
-ins[data-zone] {
-  display: none !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  max-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-
-/* 2. Prevent main/section containers from stretching vertical space between cards */
-main,
-.container,
-.main-content {
-  min-height: auto !important;
-  justify-content: flex-start !important;
-}
-
-section {
-  margin-top: 1.25rem !important;
-  margin-bottom: 1.25rem !important;
-}
-
-
-
-
-
-  
-</style>
-
-<div id="jtAdblockBackdrop" class="jt-adblock-backdrop" role="dialog" aria-modal="true" aria-labelledby="jtAdblockTitle">
-  <div class="jt-adblock-modal">
-    <h2 id="jtAdblockTitle">Adblocker Detected</h2>
-    <p>We have detected that you are using an adblocker, please disable this on our website as ads are the only way we can make funds at the moment to support jobteens!</p>
-    <div class="jt-adblock-actions">
-      <button type="button" id="jtAdblockYesBtn" class="jt-adblock-btn jt-adblock-btn-yes">Yes</button>
-      <button type="button" id="jtAdblockNoBtn" class="jt-adblock-btn jt-adblock-btn-no">No</button>
+  <div id="adblock-overlay" class="adblock-overlay" role="dialog" aria-modal="true" aria-labelledby="adblock-title" hidden>
+    <div class="adblock-modal">
+      <h2 id="adblock-title">Adblocker Detected</h2>
+      <p>We have detected that you are using an adblocker, please disable this on our website as ads are the only way we can make funds at the moment to support jobteens!</p>
+      <div class="adblock-actions">
+        <button id="adblock-yes" type="button">Yes</button>
+        <button id="adblock-no" type="button">No</button>
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-  (function () {
-    const backdrop = document.getElementById('jtAdblockBackdrop');
-    const yesBtn = document.getElementById('jtAdblockYesBtn');
-    const noBtn = document.getElementById('jtAdblockNoBtn');
-
-    function showModal() {
-      // Only show once per browser session if they click "Yes"
-      if (sessionStorage.getItem('jt_adblock_dismissed') === 'true') return;
-      backdrop.classList.add('visible');
+  <script type="text/javascript">
+    if (typeof aclib !== "undefined") {
+      aclib.runVideoSlider({
+        zoneId: '12522486',
+      });
     }
 
-    yesBtn.addEventListener('click', () => {
-      sessionStorage.setItem('jt_adblock_dismissed', 'true');
-      backdrop.classList.remove('visible');
-    });
+    (function () {
+      var DISMISS_KEY = "jt_adblock_dismiss_until";
+      var DISMISS_DURATION_MS = 24 * 60 * 60 * 1000;
+      var overlay = document.getElementById("adblock-overlay");
 
-    noBtn.addEventListener('click', () => {
-      window.location.href = 'https://google.com';
-    });
+      function isDismissed() {
+        try {
+          var until = Number(localStorage.getItem(DISMISS_KEY) || 0);
+          if (until && Date.now() < until) {
+            return true;
+          }
+          if (until) {
+            localStorage.removeItem(DISMISS_KEY);
+          }
+        } catch (e) {}
+        return false;
+      }
 
-    function detectAdblocker() {
-      // 1. Bait element test (catches uBlock Origin, AdBlock Plus, Brave Shields, etc.)
-      const bait = document.createElement('div');
-      bait.className = 'adsbox ad-banner ad-placement pub_300x250';
-      bait.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;';
-      document.body.appendChild(bait);
+      function setDismissed() {
+        try {
+          localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_DURATION_MS));
+        } catch (e) {}
+      }
 
-      const baitBlocked =
-        bait.offsetHeight === 0 ||
-        bait.offsetParent === null ||
-        window.getComputedStyle(bait).display === 'none' ||
-        window.getComputedStyle(bait).visibility === 'hidden';
+      function clearDismissed() {
+        try {
+          localStorage.removeItem(DISMISS_KEY);
+        } catch (e) {}
+      }
 
-      bait.remove();
+      document.getElementById("adblock-yes").addEventListener("click", function () {
+        clearDismissed();
+        window.location.reload();
+      });
 
-      // 2. Network check against Adcash's standard CDN script
-      fetch('https://acscdn.com/script/aclib.js', { method: 'HEAD', mode: 'no-cors' })
-        .then(() => {
-          if (baitBlocked) showModal();
-        })
-        .catch(() => {
-          // Request was blocked by an adblocker / DNS filter
-          showModal();
+      document.getElementById("adblock-no").addEventListener("click", function () {
+        setDismissed();
+        overlay.hidden = true;
+      });
+
+      function checkCosmeticBlock() {
+        return new Promise(function (resolve) {
+          var bait = document.createElement("div");
+          bait.className = "adsbox pub_300x250 pub_728x90 text-ad ad-slot";
+          bait.setAttribute("aria-hidden", "true");
+          bait.innerHTML = "&nbsp;";
+          bait.style.cssText = "position:absolute;left:-10000px;top:-1000px;width:1px;height:1px;font-size:1px;line-height:1px;pointer-events:none;";
+          document.body.appendChild(bait);
+
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              var style = window.getComputedStyle(bait);
+              var rect = bait.getBoundingClientRect();
+              var hidden =
+                !document.body.contains(bait) ||
+                style.display === "none" ||
+                style.visibility === "hidden" ||
+                rect.height === 0 ||
+                rect.width === 0;
+              bait.remove();
+              resolve(hidden);
+            });
+          });
         });
-    }
+      }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => setTimeout(detectAdblocker, 600));
-    } else {
-      setTimeout(detectAdblocker, 600);
-    }
-  })();
-</script>
+      async function checkNetworkBlock() {
+        if (!navigator.onLine) return false;
 
+        try {
+          var sameOriginOk = await fetch("{{ '/assets/img/jobteens-logo.png' | relative_url }}", {
+            method: "HEAD",
+            cache: "no-store"
+          });
+          if (!sameOriginOk.ok) return false;
+        } catch (e) {
+          return false;
+        }
 
-<!-- Apply Website Builder Configuration -->
-<script type="module">
-  import { siteConfig } from "{{ '/assets/js/site-config.js' | relative_url }}?v={{ site.time | date: '%s' }}";
-  if (siteConfig) {
-    if (siteConfig.announcement) {
-      const bar = document.createElement('div');
-      bar.textContent = siteConfig.announcement;
-      bar.style.cssText = 'background:#dbeafe;color:#1e40af;text-align:center;padding:0.6rem 1rem;font-weight:600;font-size:0.9rem;';
-      document.body.prepend(bar);
-    }
-    const h1 = document.querySelector('main h1, h1');
-    if (h1 && siteConfig.heroTitle) h1.textContent = siteConfig.heroTitle;
+        try {
+          await fetch("https://googlesyndication.com", {
+            method: "HEAD",
+            mode: "no-cors",
+            cache: "no-store"
+          });
+          return false;
+        } catch (e) {
+          return true;
+        }
+      }
 
-    const sub = h1 ? h1.nextElementSibling : null;
-    if (sub && sub.tagName === 'P' && siteConfig.heroSubtitle) sub.textContent = siteConfig.heroSubtitle;
+      async function runDetection() {
+        if (isDismissed()) return;
+        if (document.visibilityState !== "visible") return;
 
-    if (siteConfig.primaryColor) {
-      document.documentElement.style.setProperty('--primary-color', siteConfig.primaryColor);
-      document.querySelectorAll('button[type="submit"], .btn-primary').forEach(b => b.style.backgroundColor = siteConfig.primaryColor);
-    }
-    if (siteConfig.discordUrl) {
-      document.querySelectorAll('a[href*="discord"]').forEach(a => a.href = siteConfig.discordUrl);
-    }
-  }
-</script>
+        var results = await Promise.all([
+          checkCosmeticBlock(),
+          checkNetworkBlock()
+        ]);
 
+        var cosmeticBlocked = results[0];
+        var networkBlocked = results[1];
 
-  
+        if (networkBlocked && cosmeticBlocked) {
+          overlay.hidden = false;
+        }
+      }
+
+      window.addEventListener("load", function () {
+        window.setTimeout(runDetection, 800);
+      });
+    })();
+  </script>
 </body>
 </html>
-
