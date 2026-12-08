@@ -272,16 +272,12 @@ title: JobTeens
     padding: 0 !important;
   }
 </style>
+<script>
+    ezstandalone.cmd.push(function () {
+        ezstandalone.showAds({ location: "under_page_title" });
+    });
+</script>
 
-<!-- Left Side Skyscraper (120x600) -->
-<aside class="jt-side-rail jt-side-rail-left" aria-label="Left Advertisement">
-  <div id="jtLeftSkyscraper" class="jt-ad-slot jt-side-unit jt-desktop-skyscraper"></div>
-</aside>
-
-<!-- Right Side Rectangle Banner (300x250) -->
-<aside class="jt-side-rail jt-side-rail-right" aria-label="Right Advertisement">
-  <div id="jtRightBanner" class="jt-ad-slot jt-side-unit jt-side-banner-rect"></div>
-</aside>
 
 <div class="jt-container">
   <!-- Top Bar with Single Employer Button Next to Login/Sign Up -->
@@ -310,6 +306,12 @@ title: JobTeens
     <h1>JobTeens</h1>
     <p>Welcome to JobTeens — a UK-focused job board for ages 13–17 (and up to 25 for neurodivergent applicants).</p>
   </section>
+
+  <script>
+    ezstandalone.cmd.push(function () {
+        ezstandalone.showAds({ location: "under_page_title" });
+    });
+</script>
 
   <!-- Filter Jobs -->
   <section class="jt-card">
@@ -344,6 +346,13 @@ title: JobTeens
         </select>
       </div>
 
+    <script>
+    ezstandalone.cmd.push(function () {
+        ezstandalone.showAds({ location: "under_page_title" });
+    });
+</script>
+      
+
       <div class="jt-field">
         <label for="filterKeyword">Keyword/Tag:</label>
         <input type="text" id="filterKeyword" name="keyword" placeholder="e.g. retail, weekend">
@@ -370,46 +379,6 @@ title: JobTeens
   </div>
 </div>
 
-<!-- Adcash Side Banners & Slot Visibility -->
-<script type="text/javascript">
-  document.addEventListener('DOMContentLoaded', () => {
-    if (window.aclib) {
-      aclib.runBanner({
-        zoneId: '12522490',
-        renderIn: '#jtLeftSkyscraper'
-      });
-
-      aclib.runBanner({
-        zoneId: '12522458',
-        renderIn: '#jtRightBanner'
-      });
-    }
-
-    function updateSideAdSlots() {
-      document.querySelectorAll('.jt-side-unit').forEach((slot) => {
-        const media = slot.querySelector('iframe, img, object, embed');
-        if (!media) {
-          slot.classList.remove('has-ad');
-          return;
-        }
-        const attrH = parseInt(media.getAttribute('height') || '0', 10);
-        const styleH = parseInt(media.style.height || '0', 10);
-        const computedH = media.offsetHeight;
-        if (attrH > 20 || styleH > 20 || computedH > 20) {
-          slot.classList.add('has-ad');
-        } else {
-          slot.classList.remove('has-ad');
-        }
-      });
-    }
-
-    const observer = new MutationObserver(updateSideAdSlots);
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
-    setTimeout(updateSideAdSlots, 1000);
-    setTimeout(updateSideAdSlots, 2500);
-    setTimeout(updateSideAdSlots, 5000);
-  });
-</script>
 
 <!-- Auth Navigation Visibility -->
 <script>
