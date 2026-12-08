@@ -34,8 +34,7 @@ jobs:
       uses: dtolnay/rust-toolchain@stable
       with:
         targets: ${{ matrix.target }}
-        #  Since rust 1.72, mips platforms are tier 3
-        toolchain: 1.71
+        toolchain: stable
 
     - name: Install cross
       if: matrix.use-cross
@@ -60,7 +59,7 @@ jobs:
       
     - name: Build
       shell: bash
-      run: $BUILD_CMD build --release --target=${{ matrix.target }} ${{ matrix.cargo-flags }}
+      run: $BUILD_CMD build --release --locked --target=${{ matrix.target }} ${{ matrix.cargo-flags }}
 
     - name: Build Archive
       shell: bash
