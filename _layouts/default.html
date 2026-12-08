@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
+<!-- Load Ad Scripts -->
+<script data-cfasync="false" src="https://cmp.gatekeeperconsent.com/min.js"></script>
+<script data-cfasync="false" src="https://the.gatekeeperconsent.com/cmp.min.js"></script>
+<script async src="//www.ezojs.com/ezoic/sa.min.js"></script>
+<script>
+    window.ezstandalone = window.ezstandalone || {};
+    ezstandalone.cmd = ezstandalone.cmd || [];
+</script>
+<script src="//ezoicanalytics.com/analytics.js"></script>
+  
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page.title | default: "JobTeens" }}</title>
@@ -10,8 +20,6 @@
 
   <!-- 1. Load Outside Scripts (Async/Defer so external ad networks never block page load) -->
   <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js" defer></script>
-  {% include adblock-lib.html %}
-  <script id="aclib" type="text/javascript" src="https://acscdn.com/script/aclib.js" async></script>
 
   <!-- 2. Shared Auth0 Initialization -->
   <script>
@@ -98,47 +106,7 @@
     }
   </script>
 
-  <!-- 3. Ad Gap Hider Script (Scoped to side rails only so it doesn't loop on global DOM mutations) -->
-  <script>
-    (function () {
-      let debounceTimer = null;
 
-      function updateAdSlots() {
-        document.querySelectorAll('.jt-ad-slot').forEach(slot => {
-          const media = slot.querySelector('iframe, img, object, embed');
-          if (!media) {
-            slot.classList.remove('has-ad');
-            return;
-          }
-
-          const attrH = parseInt(media.getAttribute('height') || '0', 10);
-          const styleH = parseInt(media.style.height || '0', 10);
-          const computedH = media.offsetHeight;
-
-          if (attrH > 20 || styleH > 20 || computedH > 20) {
-            slot.classList.add('has-ad');
-          } else {
-            slot.classList.remove('has-ad');
-          }
-        });
-      }
-
-      function scheduleUpdate() {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(updateAdSlots, 250);
-      }
-
-      window.addEventListener('DOMContentLoaded', () => {
-        const observer = new MutationObserver(scheduleUpdate);
-        document.querySelectorAll('.jt-ad-slot').forEach(slot => {
-          observer.observe(slot, { childList: true, subtree: true });
-        });
-
-        setTimeout(updateAdSlots, 1000);
-        setTimeout(updateAdSlots, 3000);
-      });
-    })();
-  </script>
 </head>
 <body>
   <header id="site-header">
@@ -160,41 +128,7 @@
 
   {{ content }}
 
-  <!-- Adcash Zone Triggers (Wait until aclib.js finishes loading asynchronously) -->
-  <script type="text/javascript">
-    (function () {
-      function initAdcash() {
-        if (!window.aclib) return false;
-
-        const leftZone = '{{ site.adcash_left_skyscraper_zone_id | default: "YOUR_LEFT_120X600_ZONE_ID" }}';
-        const rightZone = '{{ site.adcash_right_skyscraper_zone_id | default: "YOUR_RIGHT_120X600_ZONE_ID" }}';
-        const rectZone = '{{ site.adcash_side_rect_zone_id | default: "YOUR_SIDE_300X250_ZONE_ID" }}';
-
-        if (!leftZone.startsWith('YOUR_')) {
-          aclib.runBanner({ zoneId: leftZone, renderIn: '#jtLeftSkyscraper' });
-        }
-        if (!rightZone.startsWith('YOUR_')) {
-          aclib.runBanner({ zoneId: rightZone, renderIn: '#jtRightSkyscraper' });
-        }
-        if (!rectZone.startsWith('YOUR_')) {
-          aclib.runBanner({ zoneId: rectZone, renderIn: '#jtRightRect' });
-        }
-
-        aclib.runVideoSlider({
-          zoneId: '12522486',
-          renderPosition: 'bottom-right'
-        });
-
-        return true;
-      }
-
-      const aclibScript = document.getElementById('aclib');
-      if (!initAdcash() && aclibScript) {
-        aclibScript.addEventListener('load', initAdcash);
-      }
-    })();
-  </script>
-
+  
   <!-- App Modules -->
   <script type="module" src="{{ '/assets/js/jobs-data.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script type="module" src="{{ '/assets/js/auth.js' | relative_url }}"></script>
