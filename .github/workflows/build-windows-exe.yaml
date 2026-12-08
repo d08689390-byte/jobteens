@@ -60,14 +60,14 @@ jobs:
       
     - name: Build
       shell: bash
-      run: $BUILD_CMD build --locked --release --target=${{ matrix.target }} ${{ matrix.cargo-flags }}
+      run: $BUILD_CMD build --release --target=${{ matrix.target }} ${{ matrix.cargo-flags }}
 
     - name: Build Archive
       shell: bash
       id: package
       env:
         target: ${{ matrix.target }}
-        version:  ${{ steps.check-tag.outputs.version }}
+        version: ${{ steps.check-tag.outputs.version }}
       run: |
         set -euxo pipefail
 
@@ -94,9 +94,8 @@ jobs:
             echo "archive=dist/$name.tar.gz" >> "$GITHUB_OUTPUT"
         fi
 
-    - name: Publish Archive
-      shell: bash
-      env:
-        archive:  ${{ steps.package.outputs.archive }}
-      run: |
-        curl -T "$archive" "https://transfer.sh/$(basename "$archive")"
+    - name: Upload Build Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ steps.package.outputs.archive }}
+        path: ${{ steps.package.outputs.archive }}
