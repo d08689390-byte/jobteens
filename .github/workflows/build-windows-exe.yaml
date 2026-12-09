@@ -87,14 +87,16 @@ jobs:
             archive=$dist_dir/$name.zip
             7z a "$archive" ./*
             echo "archive=dist/$name.zip" >> "$GITHUB_OUTPUT"
+            echo "archive_name=$name.zip" >> "$GITHUB_OUTPUT"
         else
             archive=$dist_dir/$name.tar.gz
             tar -czf "$archive" ./*
             echo "archive=dist/$name.tar.gz" >> "$GITHUB_OUTPUT"
+            echo "archive_name=$name.tar.gz" >> "$GITHUB_OUTPUT"
         fi
 
     - name: Upload Build Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: ${{ steps.package.outputs.archive }}
+        name: ${{ steps.package.outputs.archive_name }}
         path: ${{ steps.package.outputs.archive }}
