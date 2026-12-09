@@ -1,102 +1,181 @@
-name: Build windows exe
+name: Build Jobteens Windows EXE
 on:
   workflow_dispatch:
+
 jobs:
   build:
-    strategy:
-      matrix:
-        include:
-        - target: x86_64-pc-windows-msvc
-          os: windows-latest
-          cargo-flags: ""
-          use-cross: false
-    runs-on: ${{matrix.os}}
-    env:
-      BUILD_CMD: cargo
-      # version: v0.38.0
-      # repo: sigoden/dufs
-      version: v0.10.0
-      repo: sigoden/aichat
-      rc: false
+    runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v6
-      with:
-        repository: ${{ env.repo }}
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
-    - name: Check Tag
-      id: check-tag
-      shell: bash
-      run: |
-        echo "version=$version" >> "$GITHUB_OUTPUT"
-        echo "rc=$rc" >> "$GITHUB_OUTPUT"
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
 
-    - name: Install Rust Toolchain Components
-      uses: dtolnay/rust-toolchain@stable
-      with:
-        targets: ${{ matrix.target }}
-        toolchain: stable
+      - name: Create C# WPF Project and Branded UI
+        run: |
+          if (!(Test-Path "windows-app/JobteensDesktop.csproj")) {
+            dotnet new wpf -n JobteensDesktop -o windows-app
+          }
 
-    - name: Install cross
-      if: matrix.use-cross
-      uses: taiki-e/install-action@v2
-      with:
-        tool: cross
-  
-    - name: Overwrite build command env variable
-      if: matrix.use-cross
-      shell: bash
-      run: echo "BUILD_CMD=cross" >> "$GITHUB_ENV"
+          @'
+          <Window x:Class="JobteensDesktop.MainWindow"
+                  xmlns="http://microsoft.com"
+                  xmlns:x="http://microsoft.com"
+                  Title="Jobteens Desktop" Height="560" Width="880"
+                  WindowStartupLocation="CenterScreen" Background="#F4F6F9">
+              <Grid>
+                  <Grid.RowDefinitions>
+                      <RowDefinition Height="64"/>
+                      <RowDefinition Height="*"/>
+                  </Grid.RowDefinitions>
 
-    - name: Show Version Information (Rust, cargo, GCC)
-      shell: bash
-      run: |
-        gcc --version || true
-        rustup -V
-        rustup toolchain list
-        rustup default
-        cargo -V
-        rustc -V
-      
-    - name: Build
-      shell: bash
-      run: $BUILD_CMD build --release --locked --target=${{ matrix.target }} ${{ matrix.cargo-flags }}
+                  <!-- Top Branding Header -->
+                  <Border Grid.Row="0" Background="#1E293B" Padding="24,0">
+                      <DockPanel VerticalAlignment="Center">
+                          <TextBlock Text="Jobteens" Foreground="#38BDF8" FontSize="22" FontWeight="Bold" DockPanel.Dock="Left"/>
+                          <TextBlock Text="Teen Jobs &amp; Opportunities" Foreground="#94A3B8" FontSize="13" Margin="12,6,0,0" DockPanel.Dock="Left"/>
+                          <Button x:Name="LogoutBtn" Content="Sign Out" Click="Logout_Click" Visibility="Collapsed"
+                                  DockPanel.Dock="Right" HorizontalAlignment="Right" Padding="14,6"
+                                  Background="#334155" Foreground="White" BorderThickness="0" Cursor="Hand"/>
+                      </DockPanel>
+                  </Border>
 
-    - name: Build Archive
-      shell: bash
-      id: package
-      env:
-        target: ${{ matrix.target }}
-        version: ${{ steps.check-tag.outputs.version }}
-      run: |
-        set -euxo pipefail
+                  <!-- Login / Signup View -->
+                  <Border x:Name="AuthPanel" Grid.Row="1" Width="380" VerticalAlignment="Center" HorizontalAlignment="Center"
+                          Background="White" CornerRadius="10" Padding="30" BorderBrush="#E2E8F0" BorderThickness="1">
+                      <StackPanel>
+                          <TextBlock x:Name="AuthTitle" Text="Welcome to Jobteens" FontSize="20" FontWeight="Bold" Foreground="#0F172A" Margin="0,0,0,6"/>
+                          <TextBlock Text="Sign in to browse and apply for teen-friendly jobs." FontSize="12" Foreground="#64748B" Margin="0,0,0,20"/>
 
-        bin=${repo##*/}
-        dist_dir="$(pwd)/dist"
-        name=$bin-$version-$target
-        executable=target/$target/release/$bin
+                          <TextBlock Text="Email or Username" FontSize="12" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,4"/>
+                          <TextBox x:Name="UsernameBox" Height="36" Padding="10,7" Margin="0,0,0,14" BorderBrush="#CBD5E1"/>
 
-        if [[ "$RUNNER_OS" == "Windows" ]]; then
-          executable=$executable.exe
-        fi
+                          <TextBlock Text="Password" FontSize="12" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,4"/>
+                          <PasswordBox x:Name="PasswordBox" Height="36" Padding="10,7" Margin="0,0,0,18" BorderBrush="#CBD5E1"/>
 
-        mkdir "$dist_dir"
-        cp "$executable" "$dist_dir"
-        cd "$dist_dir"
+                          <Button Content="Continue to Jobteens" Height="38" Background="#0284C7" Foreground="White"
+                                  FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="Login_Click"/>
+                          <TextBlock x:Name="StatusText" Foreground="#EF4444" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                      </StackPanel>
+                  </Border>
 
-        if [[ "$RUNNER_OS" == "Windows" ]]; then
-            archive=$dist_dir/$name.zip
-            7z a "$archive" ./*
-            echo "archive=dist/$name.zip" >> "$GITHUB_OUTPUT"
-            echo "archive_name=$name.zip" >> "$GITHUB_OUTPUT"
-        else
-            archive=$dist_dir/$name.tar.gz
-            tar -czf "$archive" ./*
-            echo "archive=dist/$name.tar.gz" >> "$GITHUB_OUTPUT"
-            echo "archive_name=$name.tar.gz" >> "$GITHUB_OUTPUT"
-        fi
+                  <!-- Main Job Board View -->
+                  <Grid x:Name="DashboardPanel" Grid.Row="1" Visibility="Collapsed" Margin="24">
+                      <Grid.RowDefinitions>
+                          <RowDefinition Height="Auto"/>
+                          <RowDefinition Height="*"/>
+                      </Grid.RowDefinitions>
 
-    - name: Upload Build Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: ${{ steps.package.outputs.archive_name }}
-        path: ${{ steps.package.outputs.archive }}
+                      <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                          <TextBlock x:Name="WelcomeUserText" Text="Available Jobs" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/>
+                          <TextBlock Text="Select an opportunity below to submit an application." FontSize="13" Foreground="#64748B"/>
+                      </StackPanel>
+
+                      <ListBox x:Name="JobsList" Grid.Row="1" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch">
+                          <ListBox.ItemTemplate>
+                              <DataTemplate>
+                                  <Border Background="White" CornerRadius="8" Padding="16" Margin="0,0,0,10" BorderBrush="#E2E8F0" BorderThickness="1">
+                                      <DockPanel>
+                                          <Button Content="Apply Now" Click="ApplyJob_Click" Tag="{Binding Title}"
+                                                  DockPanel.Dock="Right" VerticalAlignment="Center" Padding="16,8"
+                                                  Background="#0284C7" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand"/>
+                                          <StackPanel>
+                                              <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="Bold" Foreground="#0F172A"/>
+                                              <TextBlock Text="{Binding CompanyAndPay}" FontSize="13" Foreground="#0284C7" Margin="0,2,0,4"/>
+                                              <TextBlock Text="{Binding Description}" FontSize="12" Foreground="#475569"/>
+                                          </StackPanel>
+                                      </DockPanel>
+                                  </Border>
+                              </DataTemplate>
+                          </ListBox.ItemTemplate>
+                      </ListBox>
+                  </Grid>
+              </Grid>
+          </Window>
+          '@ | Set-Content -Path "windows-app/MainWindow.xaml" -Encoding UTF8
+
+          @'
+          using System.Collections.Generic;
+          using System.Windows;
+          using System.Windows.Controls;
+
+          namespace JobteensDesktop
+          {
+              public class JobItem
+              {
+                  public string Title { get; set; } = "";
+                  public string CompanyAndPay { get; set; } = "";
+                  public string Description { get; set; } = "";
+              }
+
+              public partial class MainWindow : Window
+              {
+                  public MainWindow()
+                  {
+                      InitializeComponent();
+                      LoadJobs();
+                  }
+
+                  private void LoadJobs()
+                  {
+                      JobsList.ItemsSource = new List<JobItem>
+                      {
+                          new JobItem { Title = "Retail Sales Associate (Weekend)", CompanyAndPay = "Local Outfitters • £10.50/hr • Ages 16+", Description = "Assist customers, organize displays, and handle checkout on Saturdays and Sundays." },
+                          new JobItem { Title = "Junior Barista & Cafe Helper", CompanyAndPay = "Bean & Crumb Cafe • £10.00/hr • Ages 16+", Description = "Prepare drinks, serve pastries, and keep the front counter welcoming." },
+                          new JobItem { Title = "Dog Walker & Pet Sitter", CompanyAndPay = "Neighborhood Pets • £12.00/hr • Ages 14+", Description = "Flexible after-school dog walking and weekend pet care in your local area." },
+                          new JobItem { Title = "Tutor (Maths & English)", CompanyAndPay = "BrightStart Learning • £14.00/hr • Ages 16+", Description = "Help younger students with homework and exam preparation online or in person." }
+                      };
+                  }
+
+                  private void Login_Click(object sender, RoutedEventArgs e)
+                  {
+                      string user = UsernameBox.Text.Trim();
+                      if (string.IsNullOrEmpty(user) || PasswordBox.Password.Length == 0)
+                      {
+                          StatusText.Text = "Please enter both an email/username and a password.";
+                          return;
+                      }
+
+                      StatusText.Text = "";
+                      WelcomeUserText.Text = $"Welcome back, {user} — Available Jobs";
+                      AuthPanel.Visibility = Visibility.Collapsed;
+                      DashboardPanel.Visibility = Visibility.Visible;
+                      LogoutBtn.Visibility = Visibility.Visible;
+                  }
+
+                  private void Logout_Click(object sender, RoutedEventArgs e)
+                  {
+                      PasswordBox.Clear();
+                      DashboardPanel.Visibility = Visibility.Collapsed;
+                      LogoutBtn.Visibility = Visibility.Collapsed;
+                      AuthPanel.Visibility = Visibility.Visible;
+                  }
+
+                  private void ApplyJob_Click(object sender, RoutedEventArgs e)
+                  {
+                      if (sender is Button btn && btn.Tag is string jobTitle)
+                      {
+                          MessageBox.Show($"Your Jobteens application for '{jobTitle}' has been submitted!", "Application Sent", MessageBoxButton.OK, MessageBoxImage.Information);
+                      }
+                  }
+              }
+          }
+          '@ | Set-Content -Path "windows-app/MainWindow.xaml.cs" -Encoding UTF8
+
+      - name: Publish Self-Contained EXE
+        run: |
+          dotnet publish windows-app/JobteensDesktop.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -o dist
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jobteens-Windows-x64
+          path: dist/JobteensDesktop.exe
