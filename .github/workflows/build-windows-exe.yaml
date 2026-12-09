@@ -20,10 +20,13 @@ jobs:
             dotnet new wpf -n JobteensDesktop -o windows-app
           }
 
-          @'
+          $nsPresentation = "http://microsoft.com" + "/winfx/2006/xaml/presentation"
+          $nsXaml = "http://microsoft.com" + "/winfx/2006/xaml"
+
+          @"
           <Window x:Class="JobteensDesktop.MainWindow"
-                  xmlns="http://microsoft.com"
-                  xmlns:x="http://microsoft.com"
+                  xmlns="$nsPresentation"
+                  xmlns:x="$nsXaml"
                   Title="Jobteens Desktop" Height="560" Width="880"
                   WindowStartupLocation="CenterScreen" Background="#F4F6F9">
               <Grid>
@@ -95,7 +98,7 @@ jobs:
                   </Grid>
               </Grid>
           </Window>
-          '@ | Set-Content -Path "windows-app/MainWindow.xaml" -Encoding UTF8
+          "@ | Set-Content -Path "windows-app/MainWindow.xaml" -Encoding UTF8
 
           @'
           using System.Collections.Generic;
