@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser Wine Runner</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #121212;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    #status-bar {
+      padding: 10px 20px;
+      background: #1e1e1e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #333;
+      font-size: 14px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .online { background: #1e4620; color: #4caf50; }
+    .offline { background: #4c1d1d; color: #f44336; }
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="status-bar">
+    <span id="statusText">Checking Wine server status...</span>
+    <span id="badge" class="badge offline">OFFLINE</span>
+  </div>
+
+  <iframe id="wineFrame" src="about:blank"></iframe>
+
+  <script>
+    const OWNER = 'YOUR_USERNAME';
+    const REPO = 'YOUR_REPO';
+    const BRANCH = 'main';
+    // Optional: Only add a read-only Fine-Grained PAT if your repository is PRIVATE.
+    // Leave empty ('') for public repositories!
+    const GITHUB_TOKEN = ''; 
+
+    async function loadWineServer() {
+      const statusText = document.getElementById('statusText');
+      const badge = document.getElementById('badge');
+      const frame = document.getElementById('wineFrame');
+
+      try {
+        // Use GitHub Contents API with cache-busting timestamp
+        const apiUrl = `https://github.com{OWNER}/${REPO}/contents/config.json?ref=${BRANCH}&t=${Date.now()}`;
+        const headers = { 'Accept': 'application/vnd.github.v3.raw' };
+        if (GITHUB_TOKEN) {
+          headers['Authorization'] = `Bearer ${GITHUB_TOKEN}`;
+        }
+
+        const response = await fetch(apiUrl, { headers });
+        if (!response.ok) throw new Error(`GitHub API error: ${response.status}`);
+
+        const config = await response.json();
+
+        if (config.status === 'online' && config.url) {
+          statusText.textContent = `Connected to live Wine instance (Started: ${config.updated_at})`;
+          badge.textContent = 'ONLINE';
+          badge.className = 'badge online';
+          frame.src = config.url;
+        } else {
+          statusText.textContent = 'Wine server is currently offline. Trigger the GitHub Action to start it.';
+          badge.textContent = 'OFFLINE';
+          badge.className = 'badge offline';
+        }
+      } catch (err) {
+        statusText.textContent = `Error fetching server config: ${err.message}`;
+      }
+    }
+
+    loadWineServer();
+  </script>
+
+</body>
+</html>
