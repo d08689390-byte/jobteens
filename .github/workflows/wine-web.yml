@@ -1,0 +1,107 @@
+name: Web Wine Environment
+
+on:
+  workflow_dispatch:
+    inputs:
+      windows_version:
+        description: 'Target Windows Version (win10, win7, winxp)'
+        required: false
+        default: 'win10'
+      session_minutes:
+        description: 'How long to keep the server alive (max 350)'
+        required: false
+        default: '60'
+
+permissions:
+  contents: write
+
+jobs:
+  run-wine-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Wine, Xvfb, and noVNC
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            wine64 wine32 winetricks \
+            xvfb x11vnc fluxbox novnc websockify \
+            xterm wget curl
+
+      - name: Configure Wine Compatibility
+        env:
+          DISPLAY: :99
+          WINEPREFIX: /home/runner/.wine
+          WINEARCH: win64
+        run: |
+          Xvfb :99 -screen 0 1280x720x24 &
+          sleep 2
+          wineboot --init
+          wineserver -w
+          winetricks -q ${{ github.event.inputs.windows_version }}
+          wineserver -w
+
+      - name: Start Desktop, VNC, and Web Server
+        env:
+          DISPLAY: :99
+        run: |
+          Xvfb :99 -screen 0 1280x720x24 &
+          sleep 2
+          fluxbox &
+          x11vnc -display :99 -forever -shared -rfbport 5900 -bg
+          websockify --web=/usr/share/novnc/ 6080 localhost:5900 &
+          xterm -e "echo 'Wine environment ready. Run: wine yourfile.exe'; bash" &
+
+      - name: Start Tunnel & Publish URL to Repo
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          wget -q https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+          chmod +x cloudflared-linux-amd64
+          
+          ./cloudflared-linux-amd64 tunnel --url http://localhost:6080 > tunnel.log 2>&1 &
+          sleep 8
+          
+          TUNNEL_URL=$(grep -o 'https://[-a-z0-9]*\.trycloudflare\.com' tunnel.log | head -n 1)
+          FULL_URL="${TUNNEL_URL}/vnc.html?autoconnect=true&resize=scale"
+          
+          # Write the active URL and status to config.json
+          cat <<EOF > config.json
+          {
+            "status": "online",
+            "url": "${FULL_URL}",
+            "updated_at": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          }
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add config.json
+          git commit -m "Update live Wine tunnel URL [skip ci]"
+          git push
+
+          # Keep server alive
+          sleep $(( ${{ github.event.inputs.session_minutes }} * 60 ))
+
+      - name: Mark Server Offline on Exit
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat <<EOF > config.json
+          {
+            "status": "offline",
+            "url": "",
+            "updated_at": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          }
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add config.json
+          git commit -m "Mark Wine server offline [skip ci]"
+          git push
