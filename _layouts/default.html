@@ -110,8 +110,6 @@
   
 
   {{ content }}
-<img src="https://app.greenweb.org/api/v3/greencheckimage/jobteens.co.uk?nocache=true" alt="This website runs on green hosting - verified by thegreenwebfoundation.org" width="200px" height="95px">
-<div id="xcd3248" onclick="window.open('https://www.days-until-christmas.co.uk');"><a href="https://www.days-until-christmas.co.uk" id="xcda3248" target="_blank">Days Until Christmas</a><script src="https://www.days-until-christmas.co.uk/webcounts/xcd3248.js"></script></div>
 
   <!-- App Modules -->
   <script type="module" src="{{ '/assets/js/jobs-data.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
@@ -122,6 +120,87 @@
 
   <!-- Layout & Adblock Detection Styles -->
   <style>
+
+    .site-footer {
+  background-color: #111827;
+  color: #e5e7eb;
+  font-family: system-ui, -apple-system, sans-serif;
+  padding: 3rem 1.5rem 1.5rem;
+}
+
+.footer-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+  max-width: 1120px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.footer-brand,
+.footer-col h3 {
+  color: #ffffff;
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.footer-col p {
+  margin: 0 0 0.6rem;
+  line-height: 1.6;
+  color: #d1d5db;
+  font-size: 0.95rem;
+}
+
+.footer-support-note {
+  color: #9ca3af;
+  font-size: 0.85rem;
+}
+
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-links li {
+  margin-bottom: 0.5rem;
+}
+
+.site-footer a:not(#xcda3248) {
+  color: #e5e7eb;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-footer a:not(#xcda3248):hover,
+.site-footer a:not(#xcda3248):focus-visible {
+  color: #86efac;
+}
+
+.footer-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.green-badge {
+  display: block;
+  width: 200px;
+  height: 95px;
+  border-radius: 6px;
+}
+
+.footer-bottom {
+  max-width: 1120px;
+  margin: 2.5rem auto 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid #374151;
+  text-align: center;
+  font-size: 0.875rem;
+  color: #9ca3af;
+}
+
     /* Fixed Left & Right Side Rails */
     .jt-side-rail {
       position: fixed;
