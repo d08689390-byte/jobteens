@@ -120,8 +120,7 @@
 
   <!-- Layout & Adblock Detection Styles -->
   <style>
-
-    .site-footer {
+.site-footer {
   background-color: #111827;
   color: #e5e7eb;
   font-family: system-ui, -apple-system, sans-serif;
@@ -132,7 +131,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 2rem;
-  max-width: 1120px;
+  max-width: 1200px;
   margin: 0 auto;
   align-items: start;
 }
@@ -166,6 +165,17 @@
   margin-bottom: 0.5rem;
 }
 
+.footer-contact {
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+
+.contact-label {
+  display: block;
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
 .site-footer a:not(#xcda3248) {
   color: #e5e7eb;
   text-decoration: underline;
@@ -192,7 +202,7 @@
 }
 
 .footer-bottom {
-  max-width: 1120px;
+  max-width: 1200px;
   margin: 2.5rem auto 0;
   padding-top: 1.25rem;
   border-top: 1px solid #374151;
@@ -200,6 +210,7 @@
   font-size: 0.875rem;
   color: #9ca3af;
 }
+
 
     /* Fixed Left & Right Side Rails */
     .jt-side-rail {
@@ -547,6 +558,20 @@
           <li><a href="/terms">Terms of Use</a></li>
         </ul>
       </nav>
+    </div>
+    
+    <div class="footer-col">
+      <h3>Contact</h3>
+      <address class="footer-contact">
+        <p>
+          <span class="contact-label">Support</span>
+          <a href="mailto:support@jobteens.co.uk">support@jobteens.co.uk</a>
+        </p>
+        <p>
+          <span class="contact-label">Business enquiries</span>
+          <a href="mailto:buisness.enquires@jobteens.co.uk">buisness.enquires@jobteens.co.uk</a>
+        </p>
+      </address>
     </div>
 
     <div class="footer-col footer-badges">
