@@ -13,7 +13,7 @@
   "dependencies": {
     "discord.js": "^14.27.0",
     "dotenv": "^18.0.9",
-    "mongoose": "^9.11.4",
+    "mongoose": "^9.13.3",
     "playwright": "^1.64.1"
   }
 }
