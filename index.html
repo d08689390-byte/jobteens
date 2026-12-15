@@ -10,6 +10,22 @@ title: JobTeens
     padding: 1.5rem 1rem 3rem;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     color: #1e293b;
+    background: linear-gradient(180deg, #f8fafc 0%, #fef2f2 100%);
+    border-radius: 16px;
+    position: relative;
+  }
+
+  /* Festive Holiday Ribbon */
+  .jt-festive-bar {
+    background: linear-gradient(90deg, #991b1b 0%, #15803d 50%, #991b1b 100%);
+    color: #ffffff;
+    text-align: center;
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 2px 6px rgba(153, 27, 27, 0.18);
   }
 
   /* Top Ad Banner */
@@ -30,14 +46,14 @@ title: JobTeens
     flex-wrap: wrap;
     gap: 1rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 2px dashed #fecaca;
     margin-bottom: 2rem;
   }
 
   .jt-brand {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.6rem;
     text-decoration: none;
   }
 
@@ -45,6 +61,10 @@ title: JobTeens
     height: 44px;
     width: auto;
     image-rendering: pixelated;
+  }
+
+  .jt-brand-badge {
+    font-size: 1.25rem;
   }
 
   .jt-auth-actions {
@@ -63,28 +83,29 @@ title: JobTeens
     text-decoration: none;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: background-color 0.2s, border-color 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.15s;
   }
 
   .jt-btn-primary {
-    background-color: #2563eb;
+    background-color: #b91c1c;
     color: #ffffff;
+    box-shadow: 0 2px 4px rgba(185, 28, 28, 0.2);
   }
 
   .jt-btn-primary:hover {
-    background-color: #1d4ed8;
+    background-color: #991b1b;
   }
 
   .jt-btn-employer {
-    background-color: #f8fafc;
-    color: #0f172a;
-    border-color: #cbd5e1;
+    background-color: #f0fdf4;
+    color: #166534;
+    border-color: #86efac;
   }
 
   .jt-btn-employer:hover {
-    background-color: #eff6ff;
-    border-color: #2563eb;
-    color: #1d4ed8;
+    background-color: #dcfce7;
+    border-color: #15803d;
+    color: #14532d;
   }
 
   /* Logged-in User Nav (hidden until logged in) */
@@ -94,10 +115,10 @@ title: JobTeens
     flex-wrap: wrap;
     margin-bottom: 1.5rem;
     font-size: 0.9rem;
-    background: #f8fafc;
+    background: #ffffff;
     padding: 0.75rem 1rem;
     border-radius: 8px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #fecaca;
   }
 
   .jt-user-nav.is-logged-in {
@@ -106,12 +127,12 @@ title: JobTeens
 
   .jt-user-nav a {
     text-decoration: none;
-    color: #475569;
+    color: #166534;
     font-weight: 500;
   }
 
   .jt-user-nav a:hover {
-    color: #2563eb;
+    color: #b91c1c;
   }
 
   /* Three-Column Left Ad + Main Content + Right Ad Layout */
@@ -153,39 +174,53 @@ title: JobTeens
 
   /* Hero */
   .jt-hero {
-    background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
-    border: 1px solid #e2e8f0;
+    background: linear-gradient(135deg, #fef2f2 0%, #ffffff 50%, #f0fdf4 100%);
+    border: 2px solid #fecaca;
+    border-top: 4px solid #b91c1c;
     border-radius: 12px;
     padding: 2rem;
     margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .jt-hero::after {
+    content: "❄️ ✨ 🎄";
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+    font-size: 1.25rem;
+    opacity: 0.85;
   }
 
   .jt-hero h1 {
     margin: 0 0 0.5rem;
     font-size: 2rem;
-    color: #0f172a;
+    color: #991b1b;
   }
 
   .jt-hero p {
     margin: 0;
-    color: #475569;
+    color: #334155;
     font-size: 1.05rem;
   }
 
   /* Filter & Listings Cards */
   .jt-card {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #fecaca;
+    border-top: 3px solid #15803d;
     border-radius: 10px;
     padding: 1.5rem;
     margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   }
 
   .jt-card h2 {
     margin-top: 0;
     margin-bottom: 1rem;
     font-size: 1.25rem;
-    color: #0f172a;
+    color: #14532d;
   }
 
   .jt-filter-grid {
@@ -213,10 +248,17 @@ title: JobTeens
     box-sizing: border-box;
   }
 
+  .jt-field select:focus,
+  .jt-field input:focus {
+    outline: none;
+    border-color: #b91c1c;
+    box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.15);
+  }
+
   .jt-empty-state {
     text-align: center;
     padding: 2rem 1rem;
-    color: #64748b;
+    color: #475569;
   }
 
   /* Discord Footer CTA */
@@ -227,18 +269,58 @@ title: JobTeens
 
   .jt-discord a {
     display: inline-block;
-    background-color: #5865F2;
+    background: linear-gradient(135deg, #15803d 0%, #166534 100%);
     color: #ffffff;
-    padding: 0.65rem 1.25rem;
+    padding: 0.7rem 1.35rem;
     border-radius: 8px;
     font-weight: 600;
     text-decoration: none;
     font-size: 0.95rem;
+    border: 1px solid #fbbf24;
+    box-shadow: 0 2px 6px rgba(22, 101, 52, 0.25);
   }
 
   .jt-discord a:hover {
-    background-color: #4752c4;
+    background: linear-gradient(135deg, #166534 0%, #14532d 100%);
   }
+
+  /* Gentle Snowflakes Overlay */
+  .jt-snowflakes {
+    pointer-events: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  .jt-snowflake {
+    position: absolute;
+    top: -10%;
+    color: #bae6fd;
+    font-size: 1.1rem;
+    user-select: none;
+    opacity: 0.75;
+    animation: jt-snowfall linear infinite;
+  }
+
+  @keyframes jt-snowfall {
+    0% {
+      transform: translateY(-10vh) rotate(0deg);
+    }
+    100% {
+      transform: translateY(110vh) rotate(360deg);
+    }
+  }
+
+  .jt-snowflake:nth-child(1) { left: 8%; animation-duration: 11s; animation-delay: 0s; font-size: 0.9rem; }
+  .jt-snowflake:nth-child(2) { left: 22%; animation-duration: 14s; animation-delay: 2s; font-size: 1.2rem; }
+  .jt-snowflake:nth-child(3) { left: 38%; animation-duration: 10s; animation-delay: 4s; font-size: 0.85rem; }
+  .jt-snowflake:nth-child(4) { left: 54%; animation-duration: 15s; animation-delay: 1s; font-size: 1.15rem; }
+  .jt-snowflake:nth-child(5) { left: 70%; animation-duration: 12s; animation-delay: 3s; font-size: 0.95rem; }
+  .jt-snowflake:nth-child(6) { left: 86%; animation-duration: 13s; animation-delay: 5s; font-size: 1.1rem; }
 
   /* Collapse any empty/unfilled Adcash containers anywhere on the page */
   div[id^="ac-"]:empty,
@@ -258,7 +340,22 @@ title: JobTeens
   });
 </script>
 
+<!-- Subtle Falling Snowflakes -->
+<div class="jt-snowflakes" aria-hidden="true">
+  <div class="jt-snowflake">❄</div>
+  <div class="jt-snowflake">❅</div>
+  <div class="jt-snowflake">❆</div>
+  <div class="jt-snowflake">❄</div>
+  <div class="jt-snowflake">❅</div>
+  <div class="jt-snowflake">❆</div>
+</div>
+
 <div class="jt-container">
+  <!-- Festive Season Banner -->
+  <div class="jt-festive-bar">
+    🎄 Merry Christmas from JobTeens! Discover festive seasonal &amp; weekend roles across the UK ✨
+  </div>
+
   <!-- Top Ad Banner (728x90) -->
   <div class="jt-top-banner ad-banner-center">
     <script>
@@ -277,11 +374,12 @@ title: JobTeens
   <header class="jt-topbar">
     <a href="/" class="jt-brand">
       <img src="https://jobteens.co.uk/assets/img/jobteens-logo.png" alt="JobTeens">
+      <span class="jt-brand-badge" aria-hidden="true">🎅</span>
     </a>
 
     <div class="jt-auth-actions">
-      <a href="/login" id="loginBtn" class="jt-btn jt-btn-primary">Login / Sign Up</a>
-      <a href="https://employers.jobteens.co.uk" class="jt-btn jt-btn-employer">Employers</a>
+      <a href="/login" id="loginBtn" class="jt-btn jt-btn-primary">🎁 Login / Sign Up</a>
+      <a href="https://employers.jobteens.co.uk" class="jt-btn jt-btn-employer">🎄 Employers</a>
     </div>
   </header>
 
@@ -313,13 +411,13 @@ title: JobTeens
     <div class="jt-content-col">
       <!-- Intro -->
       <section class="jt-hero">
-        <h1>JobTeens</h1>
+        <h1>🎄 JobTeens</h1>
         <p>Welcome to JobTeens — a UK-focused job board for ages 13–17 (and up to 25 for neurodivergent applicants).</p>
       </section>
 
       <!-- Filter Jobs -->
       <section class="jt-card">
-        <h2>Filter Jobs</h2>
+        <h2>🎁 Filter Jobs</h2>
         <form id="jobFilterForm" class="jt-filter-grid">
           <div class="jt-field">
             <label for="filterAge">Age:</label>
@@ -352,18 +450,18 @@ title: JobTeens
 
           <div class="jt-field">
             <label for="filterKeyword">Keyword/Tag:</label>
-            <input type="text" id="filterKeyword" name="keyword" placeholder="e.g. retail, weekend">
+            <input type="text" id="filterKeyword" name="keyword" placeholder="e.g. retail, Christmas temp">
           </div>
 
           <div class="jt-field">
-            <button type="submit" class="jt-btn jt-btn-primary" style="width: 100%;">Apply Filter</button>
+            <button type="submit" class="jt-btn jt-btn-primary" style="width: 100%;">✨ Apply Filter</button>
           </div>
         </form>
       </section>
 
       <!-- Job Listings -->
       <section class="jt-card">
-        <h2>Job Listings</h2>
+        <h2>⛄ Job Listings</h2>
         <div id="jobResults" class="jt-empty-state">
           <p>Sorry, there are currently no matching jobs. Check back soon or update your filter settings.</p>
           <button type="button" id="clearFiltersBtn" class="jt-btn jt-btn-employer" style="margin-top: 0.75rem;">Clear Filters</button>
@@ -388,7 +486,7 @@ title: JobTeens
 
   <!-- Community -->
   <div class="jt-discord">
-    <a href="https://discord.gg">💬 Join Our Discord Server</a>
+    <a href="https://discord.gg">🎄 Join Our Festive Discord Server</a>
   </div>
 </div>
 
