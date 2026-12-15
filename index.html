@@ -5,11 +5,21 @@ title: JobTeens
 
 <style>
   .jt-container {
-    max-width: 1040px;
+    max-width: 1240px;
     margin: 0 auto;
     padding: 1.5rem 1rem 3rem;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     color: #1e293b;
+  }
+
+  /* Top Ad Banner */
+  .jt-top-banner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
   }
 
   /* Top Bar */
@@ -104,6 +114,43 @@ title: JobTeens
     color: #2563eb;
   }
 
+  /* Three-Column Left Ad + Main Content + Right Ad Layout */
+  .jt-main-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .jt-content-col {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .jt-sidebar-ad {
+    flex: 0 0 160px;
+    width: 160px;
+    position: sticky;
+    top: 1.5rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (max-width: 1024px) {
+    .jt-main-layout {
+      flex-direction: column;
+    }
+
+    .jt-sidebar-ad-left {
+      display: none !important;
+    }
+
+    .jt-sidebar-ad-right {
+      position: static;
+      width: 100%;
+      flex: none;
+    }
+  }
+
   /* Hero */
   .jt-hero {
     background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
@@ -193,74 +240,6 @@ title: JobTeens
     background-color: #4752c4;
   }
 
-  /* Fixed Side Ad Rails (120x600 Left, 300x250 Right) */
-  .jt-side-rail {
-    position: fixed;
-    top: 96px;
-    z-index: 900;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    pointer-events: none;
-  }
-
-  .jt-side-rail-left {
-    left: 12px;
-    align-items: flex-start;
-  }
-
-  .jt-side-rail-right {
-    right: 12px;
-    align-items: flex-end;
-  }
-
-  .jt-side-unit {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    overflow: hidden;
-    pointer-events: auto;
-  }
-
-  .jt-desktop-skyscraper {
-    width: 120px;
-  }
-
-  .jt-desktop-skyscraper.has-ad {
-    min-height: 600px;
-  }
-
-  .jt-side-banner-rect {
-    width: 300px;
-  }
-
-  .jt-side-banner-rect.has-ad {
-    min-height: 250px;
-  }
-
-  /* Hide empty side slots cleanly without breaking iframe height detection */
-  .jt-side-unit:not(.has-ad) {
-    visibility: hidden;
-    opacity: 0;
-    height: 0;
-    min-height: 0;
-    pointer-events: none;
-  }
-
-  /* Hide 120x600 left skyscraper on screens narrower than 1320px so it never overlaps the 1040px container */
-  @media (max-width: 1319px) {
-    .jt-side-rail-left {
-      display: none !important;
-    }
-  }
-
-  /* Hide 300x250 right banner on screens narrower than 1680px so it never overlaps the 1040px container */
-  @media (max-width: 1679px) {
-    .jt-side-rail-right {
-      display: none !important;
-    }
-  }
-
   /* Collapse any empty/unfilled Adcash containers anywhere on the page */
   div[id^="ac-"]:empty,
   ins[data-zone]:empty,
@@ -272,14 +251,28 @@ title: JobTeens
     padding: 0 !important;
   }
 </style>
+
 <script>
-    ezstandalone.cmd.push(function () {
-        ezstandalone.showAds({ location: "under_page_title" });
-    });
+  ezstandalone.cmd.push(function () {
+    ezstandalone.showAds({ location: "under_page_title" });
+  });
 </script>
 
-
 <div class="jt-container">
+  <!-- Top Ad Banner (728x90) -->
+  <div class="jt-top-banner ad-banner-center">
+    <script>
+      atOptions = {
+        'key' : '4dfff0249ca787ce40fc7cd8b0ec6696',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/4dfff0249ca787ce40fc7cd8b0ec6696"></script>
+  </div>
+
   <!-- Top Bar with Single Employer Button Next to Login/Sign Up -->
   <header class="jt-topbar">
     <a href="/" class="jt-brand">
@@ -300,105 +293,104 @@ title: JobTeens
     <a href="account.html#messages">✉ Messages</a>
     <a href="account.html#logout" id="logoutLink">🚪 Log Out</a>
   </nav>
- <div class="ad-banner-center">
-  <script>
-    atOptions = {
-      'key' : '4dfff0249ca787ce40fc7cd8b0ec6696',
-      'format' : 'iframe',
-      'height' : 90,
-      'width' : 728,
-      'params' : {}
-    };
-  </script>
-  <script data-cfasync="false" src="https://bauval.org/22/4dfff0249ca787ce40fc7cd8b0ec6696"></script>
-</div>
-  <!-- Intro -->
-  <section class="jt-hero">
-    <h1>JobTeens</h1>
-    <p>Welcome to JobTeens — a UK-focused job board for ages 13–17 (and up to 25 for neurodivergent applicants).</p>
-  </section>
 
-  <script>
-    ezstandalone.cmd.push(function () {
-        ezstandalone.showAds({ location: "under_page_title" });
-    });
-</script>
+  <!-- Left Ad Rail + Main Content + Right Ad Rail -->
+  <div class="jt-main-layout">
+    <!-- Left Side Ad Banner (160x600 - hidden on mobile/tablet) -->
+    <aside class="jt-sidebar-ad jt-sidebar-ad-left" aria-label="Left advertisement">
+      <script>
+        atOptions = {
+          'key' : 'b460b7c114fe780eefb1608fe277fbc7',
+          'format' : 'iframe',
+          'height' : 600,
+          'width' : 160,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bauval.org/22/b460b7c114fe780eefb1608fe277fbc7"></script>
+    </aside>
 
-  <!-- Filter Jobs -->
-  <section class="jt-card">
-    <h2>Filter Jobs</h2>
-    <form id="jobFilterForm" class="jt-filter-grid">
-      <div class="jt-field">
-        <label for="filterAge">Age:</label>
-        <select id="filterAge" name="age">
-          <option value="">Select age</option>
-          <option value="13">13</option>
-          <option value="14">14</option>
-          <option value="15">15</option>
-          <option value="16">16</option>
-          <option value="17">17</option>
-          <option value="18-25">18–25 (Neurodivergent)</option>
-        </select>
-      </div>
-<script>
-  atOptions = {
-    'key' : 'b460b7c114fe780eefb1608fe277fbc7',
-    'format' : 'iframe',
-    'height' : 600,
-    'width' : 160,
-    'params' : {}
-  };
-</script>
-<script data-cfasync="false" src="https://bauval.org/22/b460b7c114fe780eefb1608fe277fbc7"></script>
-      <div class="jt-field">
-        <label for="filterLocation">Location:</label>
-        <input type="text" id="filterLocation" name="location" placeholder="City or postcode">
-      </div>
+    <div class="jt-content-col">
+      <!-- Intro -->
+      <section class="jt-hero">
+        <h1>JobTeens</h1>
+        <p>Welcome to JobTeens — a UK-focused job board for ages 13–17 (and up to 25 for neurodivergent applicants).</p>
+      </section>
 
-      <div class="jt-field">
-        <label for="filterWage">Min Wage (£):</label>
-        <select id="filterWage" name="wage">
-          <option value="0">Any wage</option>
-          <option value="7">£7.00 or higher</option>
-          <option value="8">£8.00 or higher</option>
-          <option value="9">£9.00 or higher</option>
-          <option value="10">£10.00 or higher</option>
-        </select>
-      </div>
+      <!-- Filter Jobs -->
+      <section class="jt-card">
+        <h2>Filter Jobs</h2>
+        <form id="jobFilterForm" class="jt-filter-grid">
+          <div class="jt-field">
+            <label for="filterAge">Age:</label>
+            <select id="filterAge" name="age">
+              <option value="">Select age</option>
+              <option value="13">13</option>
+              <option value="14">14</option>
+              <option value="15">15</option>
+              <option value="16">16</option>
+              <option value="17">17</option>
+              <option value="18-25">18–25 (Neurodivergent)</option>
+            </select>
+          </div>
 
-    <script>
-    ezstandalone.cmd.push(function () {
-        ezstandalone.showAds({ location: "under_page_title" });
-    });
-</script>
-      
+          <div class="jt-field">
+            <label for="filterLocation">Location:</label>
+            <input type="text" id="filterLocation" name="location" placeholder="City or postcode">
+          </div>
 
-      <div class="jt-field">
-        <label for="filterKeyword">Keyword/Tag:</label>
-        <input type="text" id="filterKeyword" name="keyword" placeholder="e.g. retail, weekend">
-      </div>
+          <div class="jt-field">
+            <label for="filterWage">Min Wage (£):</label>
+            <select id="filterWage" name="wage">
+              <option value="0">Any wage</option>
+              <option value="7">£7.00 or higher</option>
+              <option value="8">£8.00 or higher</option>
+              <option value="9">£9.00 or higher</option>
+              <option value="10">£10.00 or higher</option>
+            </select>
+          </div>
 
-      <div class="jt-field">
-        <button type="submit" class="jt-btn jt-btn-primary" style="width: 100%;">Apply Filter</button>
-      </div>
-    </form>
-  </section>
+          <div class="jt-field">
+            <label for="filterKeyword">Keyword/Tag:</label>
+            <input type="text" id="filterKeyword" name="keyword" placeholder="e.g. retail, weekend">
+          </div>
 
-  <!-- Job Listings -->
-  <section class="jt-card">
-    <h2>Job Listings</h2>
-    <div id="jobResults" class="jt-empty-state">
-      <p>Sorry, there are currently no matching jobs. Check back soon or update your filter settings.</p>
-      <button type="button" id="clearFiltersBtn" class="jt-btn jt-btn-employer" style="margin-top: 0.75rem;">Clear Filters</button>
+          <div class="jt-field">
+            <button type="submit" class="jt-btn jt-btn-primary" style="width: 100%;">Apply Filter</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Job Listings -->
+      <section class="jt-card">
+        <h2>Job Listings</h2>
+        <div id="jobResults" class="jt-empty-state">
+          <p>Sorry, there are currently no matching jobs. Check back soon or update your filter settings.</p>
+          <button type="button" id="clearFiltersBtn" class="jt-btn jt-btn-employer" style="margin-top: 0.75rem;">Clear Filters</button>
+        </div>
+      </section>
     </div>
-  </section>
+
+    <!-- Right Side Ad Banner (160x600) -->
+    <aside class="jt-sidebar-ad jt-sidebar-ad-right" aria-label="Right advertisement">
+      <script>
+        atOptions = {
+          'key' : 'b460b7c114fe780eefb1608fe277fbc7',
+          'format' : 'iframe',
+          'height' : 600,
+          'width' : 160,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bauval.org/22/b460b7c114fe780eefb1608fe277fbc7"></script>
+    </aside>
+  </div>
 
   <!-- Community -->
   <div class="jt-discord">
     <a href="https://discord.gg">💬 Join Our Discord Server</a>
   </div>
 </div>
-
 
 <!-- Auth Navigation Visibility -->
 <script>
