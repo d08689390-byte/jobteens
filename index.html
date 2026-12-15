@@ -15,17 +15,32 @@ title: JobTeens
     position: relative;
   }
 
-  /* Festive Holiday Ribbon */
+  /* Festive Holiday Ribbon with Live Countdown */
   .jt-festive-bar {
     background: linear-gradient(90deg, #991b1b 0%, #15803d 50%, #991b1b 100%);
     color: #ffffff;
     text-align: center;
-    padding: 0.55rem 1rem;
+    padding: 0.65rem 1rem;
     border-radius: 8px;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     font-weight: 600;
     margin-bottom: 1.25rem;
     box-shadow: 0 2px 6px rgba(153, 27, 27, 0.18);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .jt-countdown-pill {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid #fbbf24;
+    color: #fef08a;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
   }
 
   /* Top Ad Banner */
@@ -335,9 +350,11 @@ title: JobTeens
 </style>
 
 <script>
-  ezstandalone.cmd.push(function () {
-    ezstandalone.showAds({ location: "under_page_title" });
-  });
+  if (window.ezstandalone && Array.isArray(ezstandalone.cmd)) {
+    ezstandalone.cmd.push(function () {
+      ezstandalone.showAds({ location: "under_page_title" });
+    });
+  }
 </script>
 
 <!-- Subtle Falling Snowflakes -->
@@ -351,9 +368,10 @@ title: JobTeens
 </div>
 
 <div class="jt-container">
-  <!-- Festive Season Banner -->
+  <!-- Festive Season Banner with Live Countdown -->
   <div class="jt-festive-bar">
-    🎄 Merry Christmas from JobTeens! Discover festive seasonal &amp; weekend roles across the UK ✨
+    <span>🎄 Merry Christmas from JobTeens!</span>
+    <span class="jt-countdown-pill" id="xmasCountdown">🎅 Counting down to Christmas...</span>
   </div>
 
   <!-- Top Ad Banner (728x90) -->
@@ -489,6 +507,45 @@ title: JobTeens
     <a href="https://discord.gg">🎄 Join Our Festive Discord Server</a>
   </div>
 </div>
+
+<!-- Christmas Countdown Script -->
+<script>
+  (function () {
+    function updateChristmasCountdown() {
+      const el = document.getElementById('xmasCountdown');
+      if (!el) return;
+
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const isChristmasDay = now.getMonth() === 11 && now.getDate() === 25;
+
+      if (isChristmasDay) {
+        el.textContent = '🎅 It’s Christmas Day! Merry Christmas! 🎄';
+        return;
+      }
+
+      let targetYear = currentYear;
+      if (now.getMonth() === 11 && now.getDate() > 25) {
+        targetYear = currentYear + 1;
+      }
+
+      const christmas = new Date(targetYear, 11, 25, 0, 0, 0);
+      const diffMs = christmas.getTime() - now.getTime();
+      const totalSeconds = Math.max(0, Math.floor(diffMs / 1000));
+
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      const dayLabel = days === 1 ? 'day' : 'days';
+      el.textContent = `🎅 ${days} ${dayLabel}, ${hours}h ${minutes}m ${seconds}s until Christmas!`;
+    }
+
+    updateChristmasCountdown();
+    setInterval(updateChristmasCountdown, 1000);
+  })();
+</script>
 
 <!-- Auth Navigation Visibility -->
 <script>
