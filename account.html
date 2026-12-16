@@ -1,393 +1,456 @@
---- 
-layout: default 
-title: Account - JobTeens 
+---
+layout: default
+title: Account - JobTeens
 ---
 
+<script>
+  // Route protection: redirect unauthenticated visitors to /login before rendering page content
+  (function () {
+    const hasAuthToken = Object.keys(localStorage).some(
+      k => k.startsWith('@@auth0spajs@@') || k.startsWith('com.auth0.auth')
+    );
+    const isLoggedIn = localStorage.getItem('jt_logged_in') === 'true' || hasAuthToken;
+
+    if (!isLoggedIn) {
+      const returnTo = encodeURIComponent(window.location.href);
+      window.location.replace('/login?returnTo=' + returnTo);
+    }
+  })();
+</script>
+
 <style>
-    .jt-container {
-        max-width: 1040px;
-        margin: 0 auto;
-        padding: 1.5rem 1rem 3rem;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        color: #1e293b;
-      }
-    
-      /* Top Bar */
-      .jt-topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding-bottom: 1rem;
-        border-bottom: 1px solid #e2e8f0;
-        margin-bottom: 1.5rem;
-      }
-    
-      .jt-brand {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        text-decoration: none;
-      }
-    
-      .jt-brand img {
-        height: 44px;
-        width: auto;
-        image-rendering: pixelated;
-      }
-    
-      .jt-auth-actions {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        flex-wrap: wrap;
-      }
-    
-      .jt-btn {
-        display: inline-block;
-        padding: 0.55rem 1.1rem;
-        border-radius: 6px;
-        font-weight: 600;
-        font-size: 0.9rem;
-        text-decoration: none;
-        cursor: pointer;
-        border: 1px solid transparent;
-        transition: background-color 0.2s, border-color 0.2s;
-      }
-    
-      .jt-btn-primary {
-        background-color: #2563eb;
-        color: #ffffff;
-      }
-    
-      .jt-btn-primary:hover {
-        background-color: #1d4ed8;
-      }
-    
-      .jt-btn-outline {
-        background-color: #f8fafc;
-        color: #0f172a;
-        border-color: #cbd5e1;
-      }
-    
-      .jt-btn-outline:hover {
-        background-color: #eff6ff;
-        border-color: #2563eb;
-        color: #1d4ed8;
-      }
-    
-      .jt-btn-danger {
-        background-color: #fee2e2;
-        color: #b91c1c;
-        border-color: #fecaca;
-      }
-    
-      .jt-btn-danger:hover {
-        background-color: #fecaca;
-      }
-    
-      /* Account Navigation Tabs */
-      .jt-user-nav {
-        display: flex;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-        margin-bottom: 1.75rem;
-        background: #f8fafc;
-        padding: 0.5rem;
-        border-radius: 8px;
-        border: 1px solid #e2e8f0;
-      }
-    
-      .jt-tab-btn {
-        background: transparent;
-        border: none;
-        padding: 0.5rem 0.9rem;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        font-weight: 600;
-        color: #475569;
-        cursor: pointer;
-        text-decoration: none;
-        transition: background-color 0.15s, color 0.15s;
-      }
-    
-      .jt-tab-btn:hover {
-        color: #2563eb;
-        background: #eff6ff;
-      }
-    
-      .jt-tab-btn.active {
-        background: #2563eb;
-        color: #ffffff;
-      }
-    
-      /* Header Banner */
-      .jt-header {
-        margin-bottom: 1.75rem;
-      }
-    
-      .jt-header h1 {
-        margin: 0 0 0.35rem;
-        font-size: 1.85rem;
-        color: #0f172a;
-      }
-    
-      .jt-status-pill {
-        display: inline-block;
-        font-size: 0.85rem;
-        font-weight: 500;
-        color: #166534;
-        background: #dcfce7;
-        padding: 0.25rem 0.75rem;
-        border-radius: 999px;
-      }
-    
-      /* Cards & Panels */
-      .jt-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 1.75rem;
-        margin-bottom: 1.5rem;
-      }
-    
-      .jt-card h2 {
-        margin-top: 0;
-        margin-bottom: 1.15rem;
-        font-size: 1.25rem;
-        color: #0f172a;
-      }
-    
-      .jt-panel {
-        display: none;
-      }
-    
-      .jt-panel.active {
-        display: block;
-      }
-    
-      .jt-field {
-        margin-bottom: 1.1rem;
-      }
-    
-      .jt-field label {
-        display: block;
-        font-size: 0.85rem;
-        font-weight: 600;
-        margin-bottom: 0.35rem;
-        color: #334155;
-      }
-    
-      .jt-field input,
-      .jt-field textarea {
-        width: 100%;
-        padding: 0.6rem 0.75rem;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        font-size: 0.95rem;
-        box-sizing: border-box;
-        font-family: inherit;
-      }
-    
-      .jt-field input:focus,
-      .jt-field textarea:focus {
-        outline: none;
-        border-color: #2563eb;
-      }
-    
-      /* Upload Dropzone */
-      .jt-dropzone {
-        border: 2px dashed #cbd5e1;
-        border-radius: 10px;
-        padding: 2rem 1rem;
-        text-align: center;
-        background: #f8fafc;
-        cursor: pointer;
-        transition: border-color 0.2s, background-color 0.2s;
-      }
-    
-      .jt-dropzone:hover,
-      .jt-dropzone.dragover {
-        border-color: #2563eb;
-        background: #eff6ff;
-      }
-    
-      .jt-file-list {
-        list-style: none;
-        padding: 0;
-        margin: 1rem 0 0;
-      }
-    
-      .jt-file-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0.65rem 0.85rem;
-        border: 1px solid #e2e8f0;
-        border-radius: 6px;
-        margin-bottom: 0.5rem;
-        font-size: 0.9rem;
-      }
-    
-      /* Checkboxes */
-      .jt-check-row {
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-        margin-bottom: 0.9rem;
-        font-size: 0.95rem;
-      }
-    
-      .jt-check-row input[type="checkbox"] {
-        width: 1.05rem;
-        height: 1.05rem;
-        accent-color: #2563eb;
-      }
-    
-      /* Feedback Toast */
-      .jt-feedback {
-        display: none;
-        padding: 0.75rem 1rem;
-        border-radius: 6px;
-        font-size: 0.9rem;
-        font-weight: 500;
-        margin-bottom: 1rem;
-        background: #dcfce7;
-        color: #166534;
-        border: 1px solid #bbf7d0;
-      }
-    
-      /* Password Modal / Banner */
-      .jt-password-box {
-        background: #eff6ff;
-        border: 1px solid #bfdbfe;
-        border-radius: 10px;
-        padding: 1.5rem;
-        margin-top: 1.5rem;
-      }
-    
-      .jt-password-box h3 {
-        margin: 0 0 0.75rem;
-        font-size: 1.1rem;
-        color: #1e3a8a;
-      }
+  .jt-container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+  }
+
+  /* Top Bar */
+  .jt-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 1.5rem;
+  }
+
+  .jt-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+  }
+
+  .jt-brand img {
+    height: 44px;
+    width: auto;
+    image-rendering: pixelated;
+  }
+
+  .jt-auth-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .jt-btn {
+    display: inline-block;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+
+  .jt-btn-primary {
+    background-color: #2563eb;
+    color: #ffffff;
+  }
+
+  .jt-btn-primary:hover {
+    background-color: #1d4ed8;
+  }
+
+  .jt-btn-outline {
+    background-color: #f8fafc;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+
+  .jt-btn-outline:hover {
+    background-color: #eff6ff;
+    border-color: #2563eb;
+    color: #1d4ed8;
+  }
+
+  .jt-btn-danger {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+
+  .jt-btn-danger:hover {
+    background-color: #fecaca;
+  }
+
+  /* Account Navigation Tabs */
+  .jt-user-nav {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.75rem;
+    background: #f8fafc;
+    padding: 0.5rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .jt-tab-btn {
+    background: transparent;
+    border: none;
+    padding: 0.5rem 0.9rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .jt-tab-btn:hover {
+    color: #2563eb;
+    background: #eff6ff;
+  }
+
+  .jt-tab-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  /* Header Banner */
+  .jt-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .jt-header h1 {
+    margin: 0 0 0.35rem;
+    font-size: 1.85rem;
+    color: #0f172a;
+  }
+
+  .jt-status-pill {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #166534;
+    background: #dcfce7;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+  }
+
+  /* Cards & Panels */
+  .jt-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .jt-card h2 {
+    margin-top: 0;
+    margin-bottom: 1.15rem;
+    font-size: 1.25rem;
+    color: #0f172a;
+  }
+
+  .jt-panel {
+    display: none;
+  }
+
+  .jt-panel.active {
+    display: block;
+  }
+
+  .jt-field {
+    margin-bottom: 1.1rem;
+  }
+
+  .jt-field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: #334155;
+  }
+
+  .jt-field input,
+  .jt-field select,
+  .jt-field textarea {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    box-sizing: border-box;
+    font-family: inherit;
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  .jt-field input:focus,
+  .jt-field select:focus,
+  .jt-field textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+  }
+
+  /* Upload Dropzone */
+  .jt-dropzone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 2rem 1rem;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .jt-dropzone:hover,
+  .jt-dropzone.dragover {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+
+  .jt-file-list {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+  }
+
+  .jt-file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+
+  /* Checkboxes */
+  .jt-check-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.95rem;
+  }
+
+  .jt-check-row input[type="checkbox"] {
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: #2563eb;
+  }
+
+  /* Feedback Toast */
+  .jt-feedback {
+    display: none;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+  }
+
+  .jt-feedback.error {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+
+  /* Password Modal / Banner */
+  .jt-password-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .jt-password-box h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.1rem;
+    color: #1e3a8a;
+  }
 </style>
 
 <div class="jt-container">
-    <!-- Top Bar -->
-    <header class="jt-topbar">
-        <a href="/" class="jt-brand">
-            <img src="https://jobteens.co.uk/assets/img/jobteens-logo.png" alt="JobTeens">
-        </a>
+  <!-- Top Bar -->
+  <header class="jt-topbar">
+    <a href="/" class="jt-brand">
+      <img src="https://jobteens.co.uk/assets/logo.png" alt="JobTeens">
+    </a>
 
-        <div class="jt-auth-actions">
-            <a href="/" class="jt-btn jt-btn-outline">← Back to Jobs</a>
-            <a href="https://employers.jobteens.co.uk" class="jt-btn jt-btn-outline">Employers</a>
-        </div>
-    </header>
+    <div class="jt-auth-actions">
+      <a href="/" class="jt-btn jt-btn-outline">← Back to Jobs</a>
+      <a href="https://employers.jobteens.co.uk" class="jt-btn jt-btn-outline">Employers</a>
+    </div>
+  </header>
 
-    <!-- Title & Sign-in Status -->
-    <div class="jt-header">
-        <h1>Your Account Dashboard</h1>
-        <span class="jt-status-pill" id="authStatus">Checking your sign-in...</span>
+  <!-- Title & Sign-in Status -->
+  <div class="jt-header">
+    <h1>Your Account Dashboard</h1>
+    <span class="jt-status-pill" id="authStatus">Checking your sign-in...</span>
+  </div>
+
+  <!-- Feedback Banner -->
+  <div id="accountFeedback" class="jt-feedback"></div>
+
+  <!-- Tab Navigation -->
+  <nav class="jt-user-nav" aria-label="Account sections">
+    <a href="#Profile" class="jt-tab-btn active" data-tab="Profile">👤 Profile</a>
+    <a href="#documents" class="jt-tab-btn" data-tab="documents">📁 Documents &amp; CVs</a>
+    <a href="#messages" class="jt-tab-btn" data-tab="messages">✉ Messages</a>
+    <a href="#Settings" class="jt-tab-btn" data-tab="Settings">⚙ Settings</a>
+    <a href="#logout" class="jt-tab-btn" id="navLogoutBtn" style="margin-left: auto; color: #b91c1c;">🚪 Log Out</a>
+  </nav>
+
+  <!-- PROFILE PANEL -->
+  <section id="panel-Profile" class="jt-card jt-panel active">
+    <h2>Profile Details</h2>
+    <form id="profileForm">
+      <div class="jt-field">
+        <label for="profileRole">Account Type</label>
+        <select id="profileRole" name="profileRole">
+          <option value="user">User</option>
+          <option value="employer">Employer</option>
+          <option value="staff">Staff</option>
+        </select>
+      </div>
+
+      <div class="jt-field">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" placeholder="Enter your full name" required>
+      </div>
+
+      <div class="jt-field">
+        <label for="emailAddress">Email Address</label>
+        <input type="email" id="emailAddress" placeholder="you@example.co.uk" required>
+      </div>
+
+      <div class="jt-field">
+        <label for="shortBio">Short Bio</label>
+        <textarea id="shortBio" rows="4" placeholder="Tell UK employers about your availability, skills, or interests..."></textarea>
+      </div>
+
+      <button type="submit" class="jt-btn jt-btn-primary">Save Profile</button>
+    </form>
+  </section>
+
+  <!-- DOCUMENTS PANEL -->
+  <section id="panel-documents" class="jt-card jt-panel">
+    <h2>Manage Documents</h2>
+    <div class="jt-dropzone" id="dropzone">
+      <p style="margin: 0 0 0.35rem; font-weight: 600;">Click or drag files here to upload</p>
+      <p style="margin: 0; font-size: 0.85rem; color: #64748b;">Supports PDF and DOCX (max 5 MB)</p>
+      <input type="file" id="fileInput" accept=".pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display: none;">
     </div>
 
-    <!-- Feedback Banner -->
-    <div id="accountFeedback" class="jt-feedback"></div>
+    <h3 style="margin: 1.5rem 0 0.75rem; font-size: 1.05rem;">Your Files</h3>
+    <ul class="jt-file-list" id="fileList">
+      <li id="noFilesMsg" style="color: #64748b; font-size: 0.9rem;">No files uploaded yet.</li>
+    </ul>
+  </section>
 
-    <!-- Tab Navigation (matches links from index.html) -->
-    <nav class="jt-user-nav" aria-label="Account sections">
-        <a href="#Profile" class="jt-tab-btn active" data-tab="Profile">👤 Profile</a>
-        <a href="#documents" class="jt-tab-btn" data-tab="documents">📁 Documents &amp; CVs</a>
-        <a href="#messages" class="jt-tab-btn" data-tab="messages">✉ Messages</a>
-        <a href="#Settings" class="jt-tab-btn" data-tab="Settings">⚙ Settings</a>
-        <a href="#logout" class="jt-tab-btn" id="navLogoutBtn" style="margin-left: auto; color: #b91c1c;">🚪 Log Out</a>
-    </nav>
+  <!-- MESSAGES PANEL -->
+  <section id="panel-messages" class="jt-card jt-panel">
+    <h2>Messages</h2>
+    <p style="color: #64748b; margin: 0;">You have no messages from employers yet. When you apply for a role, replies will appear here.</p>
+  </section>
 
-    <!-- PROFILE PANEL -->
-    <section id="panel-Profile" class="jt-card jt-panel active">
-        <h2>Profile Details</h2>
-        <form id="profileForm">
-            <div class="jt-field">
-                <label for="fullName">Full Name</label>
-                <input type="text" id="fullName" placeholder="Enter your full name" required>
-            </div>
+  <!-- SETTINGS PANEL -->
+  <section id="panel-Settings" class="jt-card jt-panel">
+    <h2>Preferences &amp; Safety</h2>
 
-            <div class="jt-field">
-                <label for="emailAddress">Email Address</label>
-                <input type="email" id="emailAddress" placeholder="you@example.co.uk" required>
-            </div>
+    <div class="jt-check-row">
+      <input type="checkbox" id="prefEmailAlerts">
+      <label for="prefEmailAlerts">Receive instant email notifications for new job matches</label>
+    </div>
 
-            <div class="jt-field">
-                <label for="shortBio">Short Bio</label>
-                <textarea id="shortBio" rows="4" placeholder="Tell UK employers about your availability, skills, or interests..."></textarea>
-            </div>
+    <div class="jt-check-row">
+      <input type="checkbox" id="prefEmployerVisible">
+      <label for="prefEmployerVisible">Make my profile visible to verified employers</label>
+    </div>
 
-            <button type="submit" class="jt-btn jt-btn-primary">Save Profile</button>
-        </form>
-    </section>
+    <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <button type="button" id="savePrefsBtn" class="jt-btn jt-btn-primary">Save Preferences</button>
+      <button type="button" id="settingsLogoutBtn" class="jt-btn jt-btn-danger">Log out</button>
+    </div>
 
-    <!-- DOCUMENTS PANEL -->
-    <section id="panel-documents" class="jt-card jt-panel">
-        <h2>Manage Documents</h2>
-        <div class="jt-dropzone" id="dropzone">
-            <p style="margin: 0 0 0.35rem; font-weight: 600;">Click or drag files here to upload</p>
-            <p style="margin: 0; font-size: 0.85rem; color: #64748b;">Supports PDF and DOCX (max 5 MB)</p>
-            <input type="file" id="fileInput" accept=".pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display: none;">
+    <!-- Set a Password Section -->
+    <div class="jt-password-box" id="setPasswordBox">
+      <h3>Set a Password for Your Account</h3>
+      <form id="setPasswordForm">
+        <div class="jt-field">
+          <label for="newPassword">New Password</label>
+          <input type="password" id="newPassword" minlength="8" placeholder="At least 8 characters" required>
         </div>
-
-        <h3 style="margin: 1.5rem 0 0.75rem; font-size: 1.05rem;">Your Files</h3>
-        <ul class="jt-file-list" id="fileList">
-            <li id="noFilesMsg" style="color: #64748b; font-size: 0.9rem;">No files uploaded yet.</li>
-        </ul>
-    </section>
-
-    <!-- MESSAGES PANEL -->
-    <section id="panel-messages" class="jt-card jt-panel">
-        <h2>Messages</h2>
-        <p style="color: #64748b; margin: 0;">You have no messages from employers yet. When you apply for a role, replies will appear here.</p>
-    </section>
-
-    <!-- SETTINGS PANEL -->
-    <section id="panel-Settings" class="jt-card jt-panel">
-        <h2>Preferences &amp; Safety</h2>
-
-        <div class="jt-check-row">
-            <input type="checkbox" id="prefEmailAlerts">
-            <label for="prefEmailAlerts">Receive instant email notifications for new job matches</label>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button type="submit" class="jt-btn jt-btn-primary">Set Password</button>
+          <button type="button" id="ignorePasswordBtn" class="jt-btn jt-btn-outline">Ignore Suggestion</button>
         </div>
-
-        <div class="jt-check-row">
-            <input type="checkbox" id="prefEmployerVisible">
-            <label for="prefEmployerVisible">Make my profile visible to verified employers</label>
-        </div>
-
-        <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
-            <button type="button" id="savePrefsBtn" class="jt-btn jt-btn-primary">Save Preferences</button>
-            <button type="button" id="settingsLogoutBtn" class="jt-btn jt-btn-danger">Log out</button>
-        </div>
-
-        <!-- Set a Password Section -->
-        <div class="jt-password-box" id="setPasswordBox">
-            <h3>Set a Password for Your Account</h3>
-            <form id="setPasswordForm">
-                <div class="jt-field">
-                    <label for="newPassword">New Password</label>
-                    <input type="password" id="newPassword" minlength="8" placeholder="At least 8 characters" required>
-                </div>
-                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                    <button type="submit" class="jt-btn jt-btn-primary">Set Password</button>
-                    <button type="button" id="ignorePasswordBtn" class="jt-btn jt-btn-outline">Ignore Suggestion</button>
-                </div>
-            </form>
-        </div>
-    </section>
+      </form>
+    </div>
+  </section>
 </div>
+
 <script>
   (function () {
-    // 1. Tab switching (Profile, Documents, Messages, Settings)
-    const tabButtons = document.querySelectorAll('.jt-tab-btn[data-tab], [data-tab]');
+    // 1. Auth status & Role initialization
+    const authStatus = document.getElementById('authStatus');
+    const profileRoleSelect = document.getElementById('profileRole');
+    const savedRole = localStorage.getItem('jt_role') || 'user';
+    const hasAuthToken = Object.keys(localStorage).some(
+      k => k.startsWith('@@auth0spajs@@') || k.startsWith('com.auth0.auth')
+    );
+    const isLoggedIn = localStorage.getItem('jt_logged_in') === 'true' || hasAuthToken;
+
+    if (!isLoggedIn) {
+      window.location.replace('/login?returnTo=' + encodeURIComponent(window.location.href));
+      return;
+    }
+
+    if (profileRoleSelect) {
+      profileRoleSelect.value = savedRole;
+    }
+
+    function updateStatusBadge(role) {
+      if (!authStatus) return;
+      const roleLabel = role.charAt(0).toUpperCase() + role.slice(1);
+      authStatus.textContent = `Signed in as ${roleLabel}`;
+      authStatus.style.background = '#dcfce7';
+      authStatus.style.color = '#166534';
+    }
+
+    updateStatusBadge(savedRole);
+
+    // 2. Tab switching (Profile, Documents, Messages, Settings)
+    const tabButtons = document.querySelectorAll('.jt-tab-btn[data-tab]');
     const panels = document.querySelectorAll('.jt-panel');
 
     function openTab(tabName) {
@@ -403,8 +466,9 @@ title: Account - JobTeens
 
       panels.forEach(panel => {
         const panelKey = panel.id.replace(/^panel-/i, '').toLowerCase();
-        panel.classList.toggle('active', panelKey === tabName.toLowerCase());
-        panel.style.display = (panelKey === tabName.toLowerCase()) ? 'block' : 'none';
+        const isMatch = panelKey === tabName.toLowerCase();
+        panel.classList.toggle('active', isMatch);
+        panel.style.display = isMatch ? 'block' : 'none';
       });
     }
 
@@ -421,16 +485,17 @@ title: Account - JobTeens
       openTab(window.location.hash.replace('#', ''));
     }
 
-    // 2. Logout buttons (works with Auth0 + local storage)
+    // 3. Logout buttons
     function doLogout(e) {
       if (e) e.preventDefault();
       localStorage.removeItem('jt_logged_in');
+      localStorage.removeItem('jt_role');
       Object.keys(localStorage).forEach(k => {
         if (k.startsWith('@@auth0spajs@@') || k.startsWith('com.auth0.auth')) {
           localStorage.removeItem(k);
         }
       });
-      window.location.href = '/login';
+      window.location.replace('/login');
     }
 
     ['navLogoutBtn', 'settingsLogoutBtn', 'logoutBtn', 'logoutLink'].forEach(id => {
@@ -438,11 +503,12 @@ title: Account - JobTeens
       if (el) el.addEventListener('click', doLogout);
     });
 
-    // 3. Feedback helper
-    function notify(msg) {
+    // 4. Feedback helper
+    function notify(msg, isError = false) {
       const fb = document.getElementById('accountFeedback');
       if (fb) {
         fb.textContent = msg;
+        fb.classList.toggle('error', isError);
         fb.style.display = 'block';
         setTimeout(() => { fb.style.display = 'none'; }, 3500);
       } else {
@@ -450,21 +516,48 @@ title: Account - JobTeens
       }
     }
 
-    // 4. Profile & Preferences forms
+    // 5. Load & Save Profile + Preferences
+    const savedProfile = JSON.parse(localStorage.getItem('jt_profile') || '{}');
+    if (savedProfile.fullName) document.getElementById('fullName').value = savedProfile.fullName;
+    if (savedProfile.emailAddress) document.getElementById('emailAddress').value = savedProfile.emailAddress;
+    if (savedProfile.shortBio) document.getElementById('shortBio').value = savedProfile.shortBio;
+
     const profileForm = document.getElementById('profileForm');
     if (profileForm) {
       profileForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        const selectedRole = profileRoleSelect.value;
+        localStorage.setItem('jt_role', selectedRole);
+        localStorage.setItem('jt_profile', JSON.stringify({
+          fullName: document.getElementById('fullName').value.trim(),
+          emailAddress: document.getElementById('emailAddress').value.trim(),
+          shortBio: document.getElementById('shortBio').value.trim()
+        }));
+        updateStatusBadge(selectedRole);
         notify('Profile saved!');
       });
     }
+
+    const savedPrefs = JSON.parse(localStorage.getItem('jt_prefs') || '{}');
+    document.getElementById('prefEmailAlerts').checked = !!savedPrefs.emailAlerts;
+    document.getElementById('prefEmployerVisible').checked = !!savedPrefs.employerVisible;
 
     const savePrefsBtn = document.getElementById('savePrefsBtn');
     if (savePrefsBtn) {
       savePrefsBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        localStorage.setItem('jt_prefs', JSON.stringify({
+          emailAlerts: document.getElementById('prefEmailAlerts').checked,
+          employerVisible: document.getElementById('prefEmployerVisible').checked
+        }));
         notify('Preferences saved!');
       });
+    }
+
+    // 6. Password box actions
+    if (localStorage.getItem('jt_hide_pw_box') === 'true') {
+      const box = document.getElementById('setPasswordBox');
+      if (box) box.style.display = 'none';
     }
 
     const ignoreBtn = document.getElementById('ignorePasswordBtn');
@@ -472,6 +565,7 @@ title: Account - JobTeens
       ignoreBtn.addEventListener('click', () => {
         const box = document.getElementById('setPasswordBox');
         if (box) box.style.display = 'none';
+        localStorage.setItem('jt_hide_pw_box', 'true');
       });
     }
 
@@ -479,8 +573,72 @@ title: Account - JobTeens
     if (pwForm) {
       pwForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        document.getElementById('newPassword').value = '';
         notify('Password updated!');
       });
     }
+
+    // 7. Documents Dropzone & File List
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const noFilesMsg = document.getElementById('noFilesMsg');
+    let uploadedFiles = JSON.parse(localStorage.getItem('jt_files') || '[]');
+
+    function renderFiles() {
+      fileList.innerHTML = '';
+      if (uploadedFiles.length === 0) {
+        fileList.appendChild(noFilesMsg);
+        return;
+      }
+      uploadedFiles.forEach((file, idx) => {
+        const li = document.createElement('li');
+        li.className = 'jt-file-item';
+        li.innerHTML = `<span>📄 <strong>${file.name}</strong> <small style="color:#64748b;">(${file.size})</small></span> <button type="button" class="jt-btn jt-btn-danger" style="padding: 0.25rem 0.6rem; font-size: 0.8rem;">Remove</button>`;
+        li.querySelector('button').addEventListener('click', () => {
+          uploadedFiles.splice(idx, 1);
+          localStorage.setItem('jt_files', JSON.stringify(uploadedFiles));
+          renderFiles();
+          notify('File removed.');
+        });
+        fileList.appendChild(li);
+      });
+    }
+
+    function handleFiles(files) {
+      Array.from(files).forEach(file => {
+        if (file.size > 5 * 1024 * 1024) {
+          notify(`${file.name} exceeds the 5 MB limit.`, true);
+          return;
+        }
+        const sizeKB = Math.max(1, Math.round(file.size / 1024)) + ' KB';
+        uploadedFiles.push({ name: file.name, size: sizeKB });
+        localStorage.setItem('jt_files', JSON.stringify(uploadedFiles));
+        renderFiles();
+        notify(`Uploaded ${file.name}`);
+      });
+    }
+
+    if (dropzone && fileInput) {
+      dropzone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+        fileInput.value = '';
+      });
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        handleFiles(e.dataTransfer.files);
+      });
+    }
+
+    renderFiles();
   })();
 </script>
