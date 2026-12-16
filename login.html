@@ -37,13 +37,22 @@ title: Log in - JobTeens
     font-weight: 600;
     margin-bottom: 6px;
   }
-  .form-group input {
+  .form-group input,
+  .form-group select {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
     font-size: 1rem;
     box-sizing: border-box;
+    background-color: #ffffff;
+    color: #0f172a;
+    font-family: inherit;
+  }
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: #2563eb;
   }
   .btn-primary {
     width: 100%;
@@ -122,6 +131,14 @@ title: Log in - JobTeens
 
     <form id="loginForm">
       <div class="form-group">
+        <label for="accountRole">Account Type</label>
+        <select id="accountRole" name="accountRole">
+          <option value="user" selected>User</option>
+          <option value="employer">Employer</option>
+          <option value="staff">Staff</option>
+        </select>
+      </div>
+      <div class="form-group">
         <label for="identifier">Email or Phone Number</label>
         <input type="text" id="identifier" required autocomplete="username">
       </div>
@@ -136,17 +153,17 @@ title: Log in - JobTeens
 
     <div class="social-buttons">
       <button type="button" id="btnGoogle" class="btn-social">
-        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPoASiUIxF1L7ALhPIkxmONcPIFmwkG4Jeu98I67u8bA&s=10" alt="Google logo">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0SuhHe9WKFbzI-yZZeRr7a4vWNXa93o-2oeiboX5ndQ&s=10" alt="Google logo">
         <span>Google</span>
       </button>
 
       <button type="button" id="btnGitHub" class="btn-social">
-        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWS-9w6LOq6VwR-m7nM5ecOi0wGzttFQAxLTFIIryLiw&s" alt="GitHub logo">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-npBEtRross2F4PpIPKudU-Vui1Vxz_erm4ijybN_tw&s=10" alt="GitHub logo">
         <span>GitHub</span>
       </button>
 
       <button type="button" id="btnGitLab" class="btn-social">
-        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVTzB-FQlRknN1zNXuaAn2_Mpp7GyNq-lUB5SCInU04A&s=10" alt="GitLab logo">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQS31ZSRc9q6s0fbf1BFN1UBanXDmHJjiMfLIbqjyGo_w&s=10" alt="GitLab logo">
         <span>GitLab</span>
       </button>
     </div>
@@ -159,61 +176,79 @@ title: Log in - JobTeens
 </div>
 
 <script>
-  window.addEventListener('DOMContentLoaded', async () => {
-    const AUTH0_DOMAIN = 'dev-yvlegzq228y4jjem.uk.auth0.com'; // Replace with your Auth0 tenant domain
-    const CLIENT_ID = '7RVrz4QVQnx5KYvWQgbFgAqpYrgmK19I';
+  
 
-    function getPostLoginRedirect() {
-      const params = new URLSearchParams(window.location.search);
-      const returnToParam = params.get('returnTo') || '';
-      const ref = document.referrer || '';
-      const source = (returnToParam + ' ' + ref).toLowerCase();
+    // Pre-select dropdown if coming from admin/employer subdomain or saved role
+    const params = new URLSearchParams(window.location.search);
+    const returnToParam = params.get('returnTo') || '';
+    const ref = document.referrer || '';
+    const source = (returnToParam + ' ' + ref).toLowerCase();
 
-      if (source.includes('admin.jobteens.co.uk')) {
-        return 'https://jobteens.co.uk';
-      }
-      return 'https://jobteens.co.uk';
+    if (source.includes('admin.jobteens.co.uk')) {
+      roleSelect.value = 'staff';
+    } else if (source.includes('employers.jobteens.co.uk')) {
+      roleSelect.value = 'employer';
+    } else if (localStorage.getItem('jt_role')) {
+      roleSelect.value = localStorage.getItem('jt_role');
     }
 
-    const targetDestination = getPostLoginRedirect();
+    function getPostLoginRedirect() {
+      const selectedRole = roleSelect.value;
+      localStorage.setItem('jt_role', selectedRole);
 
-    const auth0Client = await auth0.createAuth0Client({
-      domain: AUTH0_DOMAIN,
-      clientId: CLIENT_ID,
-      cacheLocation: 'localstorage',
-      cookieDomain: 'jobteens.co.uk',
-      authorizationParams: {
-        redirect_uri: window.location.origin + window.location.pathname
+      if (returnToParam && returnToParam.startsWith('https://')) {
+        return returnToParam;
       }
-    });
+
+      if (selectedRole === 'staff') {
+        return 'https://admin.jobteens.co.uk/account.html';
+      }
+      if (selectedRole === 'employer') {
+        return 'https://employers.jobteens.co.uk/account.html';
+      }
+      return 'https://jobteens.co.uk/account.html';
+    }
+
+    if (typeof auth0 === 'undefined') {
+      showError('Authentication library failed to load. Please refresh the page.');
+      return;
+    }
+
 
     if (window.location.search.includes('code=') || window.location.search.includes('error=')) {
       try {
         const result = await auth0Client.handleRedirectCallback();
-        const finalUrl = result?.appState?.targetUrl || targetDestination;
+        localStorage.setItem('jt_logged_in', 'true');
+        const finalUrl = result?.appState?.targetUrl || localStorage.getItem('jobteens_return_to') || getPostLoginRedirect();
+        localStorage.removeItem('jobteens_return_to');
         window.location.replace(finalUrl);
         return;
       } catch (err) {
-        const errorBox = document.getElementById('errorBox');
-        errorBox.textContent = err.error_description || err.message || 'Login failed. Please try again.';
-        errorBox.style.display = 'block';
+        showError(err.error_description || err.message || 'Login failed. Please try again.');
         window.history.replaceState({}, '', window.location.pathname);
       }
     }
 
     if (await auth0Client.isAuthenticated()) {
-      window.location.replace(targetDestination);
+      localStorage.setItem('jt_logged_in', 'true');
+      window.location.replace(getPostLoginRedirect());
       return;
     }
 
     function startLogin(connectionName, loginHint) {
+      const targetDestination = getPostLoginRedirect();
+      localStorage.setItem('jobteens_return_to', targetDestination);
+
       const authParams = {};
       if (connectionName) authParams.connection = connectionName;
       if (loginHint) authParams.login_hint = loginHint;
 
       auth0Client.loginWithRedirect({
         authorizationParams: authParams,
-        appState: { targetUrl: targetDestination }
+        appState: {
+          targetUrl: targetDestination,
+          role: roleSelect.value
+        }
       });
     }
 
@@ -235,27 +270,4 @@ title: Log in - JobTeens
       startLogin('gitlab');
     });
   });
-    function getPostLoginRedirect() {
-      const params = new URLSearchParams(window.location.search);
-      const returnToParam = params.get('returnTo') || '';
-      const ref = document.referrer || '';
-      const source = (returnToParam + ' ' + ref).toLowerCase();
-
-      if (source.includes('admin.jobteens.co.uk')) {
-        return 'https://admin.jobteens.co.uk';
-      }
-      if (source.includes('employers.jobteens.co.uk')) {
-        return 'https://employers.jobteens.co.uk';
-      }
-      return 'https://jobteens.co.uk/account';
-    }
-
-    const targetDestination = getPostLoginRedirect();
-    // Save in localStorage so it survives the GitHub OAuth redirect
-    localStorage.setItem('jobteens_return_to', targetDestination);
-
-
-
-
-  
 </script>
