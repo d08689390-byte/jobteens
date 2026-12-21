@@ -1,0 +1,282 @@
+---
+layout: default
+title: Employers & Verified Employers
+permalink: /employers.html
+---
+<style>
+  .jt-page {
+    --primary: #1e40af;
+    --primary-dark: #1e3a8a;
+    --accent: #0d9488;
+    --warning-bg: #fef2f2;
+    --warning-border: #dc2626;
+    --warning-text: #991b1b;
+    --success-bg: #f0fdf4;
+    --success-border: #16a34a;
+    --success-text: #166534;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    max-width: 960px;
+    margin: 2rem auto;
+    padding: 0 1.25rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .jt-page * { box-sizing: border-box; }
+  .jt-hero {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #ffffff;
+    padding: 2.25rem 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+  }
+  .jt-hero h1 { font-size: 1.9rem; margin: 0 0 0.5rem; color: #ffffff; }
+  .jt-hero p { font-size: 1.05rem; margin: 0; opacity: 0.95; }
+  .jt-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .jt-card h2 {
+    color: var(--primary);
+    font-size: 1.35rem;
+    margin: 0 0 1rem;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  .jt-card h3 {
+    font-size: 1.1rem;
+    margin: 1rem 0 0.4rem;
+    color: var(--text);
+  }
+  .jt-card p { margin: 0 0 0.85rem; }
+  .jt-card ul, .jt-card ol { margin: 0 0 1rem 1.5rem; padding: 0; }
+  .jt-card li { margin-bottom: 0.5rem; }
+  .jt-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  .jt-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  .jt-info-box {
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .jt-info-box h4, .jt-info-box h3 { color: var(--accent); margin: 0 0 0.5rem; font-size: 1.05rem; }
+  .jt-info-box p { margin: 0; }
+  .jt-badge {
+    display: inline-block;
+    background-color: #ccfbf1;
+    color: #0f766e;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.5rem;
+  }
+  .jt-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .jt-form-group { margin-bottom: 1.1rem; }
+  .jt-page label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    font-size: 0.95rem;
+  }
+  .jt-page input[type="text"],
+  .jt-page input[type="email"],
+  .jt-page select,
+  .jt-page textarea {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background-color: #ffffff;
+    color: var(--text);
+  }
+  .jt-page input:focus, .jt-page select:focus, .jt-page textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .jt-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin: 1rem 0;
+  }
+  .jt-checkbox-row input { margin-top: 0.3rem; }
+  .jt-btn {
+    display: inline-block;
+    background-color: var(--primary);
+    color: #ffffff !important;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.75rem 1.4rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .jt-btn:hover { background-color: var(--primary-dark); }
+  .jt-btn-accent { background-color: var(--accent); margin-top: 1rem; }
+  .jt-status {
+    display: none;
+    background-color: var(--success-bg);
+    border-left: 5px solid var(--success-border);
+    color: var(--success-text);
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    margin-top: 1rem;
+  }
+</style>
+<div class="jt-page">
+  <div class="jt-hero">
+    <h1>Employers &amp; Verified Hiring on JobTeens</h1>
+    <p>Recruit motivated young talent aged 13–17 and neurodivergent candidates aged 18–25 across the United Kingdom safely and transparently.</p>
+    <a href="#employer-apply" class="jt-btn jt-btn-accent">Apply for Employer Verification</a>
+  </div>
+
+  <section class="jt-card" id="verified-employers">
+    <span class="jt-badge">&#10003; Verified Employer Standard</span>
+    <h2>What is a JobTeens Verified Employer?</h2>
+    <p>Because JobTeens serves young people under 18 and neurodivergent adults, every organisation must pass our verification checks before posting vacancies or messaging applicants. Look for the <strong>Verified Employer</strong> badge across job listings.</p>
+    <div class="jt-grid-2">
+      <div class="jt-info-box">
+        <h4>1. Identity &amp; UK Registration Check</h4>
+        <p>We verify active registration with UK Companies House, the Charity Commission, HMRC sole trader records, or recognised public-sector bodies.</p>
+      </div>
+      <div class="jt-info-box">
+        <h4>2. Official Domain &amp; Contact Verification</h4>
+        <p>Employer accounts must register using an official company email domain matching their registered business premises.</p>
+      </div>
+      <div class="jt-info-box">
+        <h4>3. Safeguarding &amp; Insurance Confirmation</h4>
+        <p>Employers must confirm valid UK Employers' Liability Insurance and sign our Youth Safeguarding Code of Conduct.</p>
+      </div>
+      <div class="jt-info-box">
+        <h4>4. Manual Job Listing Moderation</h4>
+        <p>Every job advert is checked against UK child employment laws, working hour limits, and age-restricted role rules before going live.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-card">
+    <h2>How Hiring Works on JobTeens</h2>
+    <div class="jt-grid-3">
+      <div class="jt-info-box">
+        <h3>Step 1: Verify Your Business</h3>
+        <p>Submit your UK company details below so our team can approve your Verified Employer status.</p>
+      </div>
+      <div class="jt-info-box">
+        <h3>Step 2: Post Clear Roles</h3>
+        <p>Publish age-appropriate vacancies showing exact hourly pay, shift times, and workplace location.</p>
+      </div>
+      <div class="jt-info-box">
+        <h3>Step 3: Hire Safely</h3>
+        <p>Message candidates on-platform and conduct daytime interviews in public business premises.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-card">
+    <h2>UK Legal &amp; Safeguarding Requirements</h2>
+    <ul>
+      <li><strong>Minimum Wage Compliance:</strong> Roles for 16–25s must pay at least the statutory UK National Minimum Wage for their age bracket. Roles for 13–15s must offer fair, transparent hourly pay.</li>
+      <li><strong>Child Employment Permits:</strong> When hiring school-age workers (under minimum school leaving age), employers must apply for a free child employment permit from their local council.</li>
+      <li><strong>Young Person's Risk Assessment:</strong> Employers must assess workplace risks specific to young workers' age and experience before employment begins.</li>
+      <li><strong>Neurodiversity &amp; Equality Act 2010:</strong> Employers must provide reasonable adjustments during interviews and employment for neurodivergent applicants.</li>
+      <li><strong>Reporting Concerns:</strong> Any safeguarding queries can be sent directly to <a href="mailto:safeguarding@jobteens.co.uk">safeguarding@jobteens.co.uk</a>.</li>
+    </ul>
+  </section>
+
+  <section class="jt-card" id="employer-apply">
+    <h2>Employer Verification &amp; Job Enquiry Form</h2>
+    <p>Complete this form to apply for Verified Employer status or submit a vacancy for review, or email <a href="mailto:business.enquiries@jobteens.co.uk">business.enquiries@jobteens.co.uk</a> directly.</p>
+    <form id="employerForm" style="margin-top: 1.25rem;">
+      <div class="jt-form-grid">
+        <div class="jt-form-group">
+          <label for="companyName">Business / Organisation Name *</label>
+          <input type="text" id="companyName" name="companyName" required>
+        </div>
+        <div class="jt-form-group">
+          <label for="regNumber">Companies House / Charity / UTR Number *</label>
+          <input type="text" id="regNumber" name="regNumber" placeholder="e.g. 12345678" required>
+        </div>
+        <div class="jt-form-group">
+          <label for="contactName">Contact Person *</label>
+          <input type="text" id="contactName" name="contactName" required>
+        </div>
+        <div class="jt-form-group">
+          <label for="workEmail">Official Work Email *</label>
+          <input type="email" id="workEmail" name="workEmail" placeholder="hr@company.co.uk" required>
+        </div>
+        <div class="jt-form-group">
+          <label for="jobLocation">Town / City / Postcode *</label>
+          <input type="text" id="jobLocation" name="jobLocation" placeholder="e.g. Leicester, LE9" required>
+        </div>
+        <div class="jt-form-group">
+          <label for="ageGroup">Target Age Group *</label>
+          <select id="ageGroup" name="ageGroup" required>
+            <option value="">Select age group...</option>
+            <option value="13-15">Ages 13–15 (School Age)</option>
+            <option value="16-17">Ages 16–17</option>
+            <option value="18-25-nd">Ages 18–25 (Neurodivergent)</option>
+            <option value="all">All Eligible Ages</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="jt-form-group">
+        <label for="roleSummary">Role Overview, Shift Hours &amp; Hourly Pay (£) *</label>
+        <textarea id="roleSummary" name="roleSummary" rows="4" placeholder="Describe the duties, shift hours, and minimum hourly wage..." required></textarea>
+      </div>
+
+      <div class="jt-checkbox-row">
+        <input type="checkbox" id="policyAgree" name="policyAgree" required>
+        <label for="policyAgree" style="font-weight: 400;">I confirm this organisation holds Employers' Liability Insurance, complies with UK youth employment laws, and agrees to the <a href="{ '/safeguarding.html' | relative_url }">JobTeens Safeguarding Policy</a> and <a href="{ '/terms.html' | relative_url }">Terms of Use</a>.</label>
+      </div>
+
+      <button type="submit" class="jt-btn">Submit Verification Request</button>
+      <div id="employerStatus" class="jt-status" role="status"></div>
+    </form>
+  </section>
+</div>
+
+<script>
+  document.getElementById('employerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const company = document.getElementById('companyName').value;
+    const reg = document.getElementById('regNumber').value;
+    const email = document.getElementById('workEmail').value;
+    const location = document.getElementById('jobLocation').value;
+    const age = document.getElementById('ageGroup').value;
+    const summary = document.getElementById('roleSummary').value;
+
+    const statusBox = document.getElementById('employerStatus');
+    statusBox.style.display = 'block';
+    statusBox.innerHTML = '<strong>Verification Request Ready:</strong> Thank you, <em>' +
+      company.replace(/</g, '&lt;') + '</em>. Click here to send your verification request: ' +
+      '<a href="mailto:business.enquiries@jobteens.co.uk?subject=' + encodeURIComponent('Verified Employer Application: ' + company) +
+      '&body=' + encodeURIComponent('Company: ' + company + '\nReg Number: ' + reg + '\nEmail: ' + email + '\nLocation: ' + location + '\nTarget Age: ' + age + '\n\nRole Summary:\n' + summary) +
+      '"><strong>Email business.enquiries@jobteens.co.uk</strong></a>.';
+  });
+</script>

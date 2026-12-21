@@ -1,0 +1,29 @@
+# JobTeens (jobteens.co.uk) robots.txt
+
+# Allow Google AdSense / AdsBot crawlers full access so ads serve properly on the main page
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: AdsBot-Google-Mobile
+Allow: /
+
+# Standard search engine crawlers
+User-agent: *
+Allow: /
+
+# Protect private applicant and account areas from search engine indexing
+Disallow: /profile
+Disallow: /profile.html
+Disallow: /messages
+Disallow: /messages.html
+Disallow: /documents
+Disallow: /documents.html
+Disallow: /settings
+Disallow: /settings.html
+Disallow: /login
+Disallow: /login.html
+
+Sitemap: https://jobteens.co.uk/sitemap.xml

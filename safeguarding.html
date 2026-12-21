@@ -1,0 +1,273 @@
+---
+layout: default
+title: Safeguarding & Youth Safety
+permalink: /safeguarding.html
+---
+<style>
+  .jt-page {
+    --primary: #1e40af;
+    --primary-dark: #1e3a8a;
+    --accent: #0d9488;
+    --warning-bg: #fef2f2;
+    --warning-border: #dc2626;
+    --warning-text: #991b1b;
+    --success-bg: #f0fdf4;
+    --success-border: #16a34a;
+    --success-text: #166534;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    max-width: 960px;
+    margin: 2rem auto;
+    padding: 0 1.25rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .jt-page * { box-sizing: border-box; }
+  .jt-hero {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #ffffff;
+    padding: 2.25rem 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+  }
+  .jt-hero h1 { font-size: 1.9rem; margin: 0 0 0.5rem; color: #ffffff; }
+  .jt-hero p { font-size: 1.05rem; margin: 0; opacity: 0.95; }
+  .jt-emergency {
+    background-color: var(--warning-bg);
+    border-left: 5px solid var(--warning-border);
+    color: var(--warning-text);
+    padding: 1.25rem 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+  }
+  .jt-emergency h2 { font-size: 1.15rem; margin: 0 0 0.4rem; color: var(--warning-text); }
+  .jt-emergency p { margin: 0; }
+  .jt-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .jt-card h2 {
+    color: var(--primary);
+    font-size: 1.35rem;
+    margin: 0 0 1rem;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  .jt-card h3 {
+    font-size: 1.1rem;
+    margin: 1rem 0 0.4rem;
+    color: var(--text);
+  }
+  .jt-card p { margin: 0 0 0.85rem; }
+  .jt-card ul, .jt-card ol { margin: 0 0 1rem 1.5rem; padding: 0; }
+  .jt-card li { margin-bottom: 0.5rem; }
+  .jt-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  .jt-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  .jt-info-box {
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .jt-info-box h4, .jt-info-box h3 { color: var(--accent); margin: 0 0 0.5rem; font-size: 1.05rem; }
+  .jt-info-box p { margin: 0; }
+  .jt-badge {
+    display: inline-block;
+    background-color: #ccfbf1;
+    color: #0f766e;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.5rem;
+  }
+  .jt-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .jt-form-group { margin-bottom: 1.1rem; }
+  .jt-page label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    font-size: 0.95rem;
+  }
+  .jt-page input[type="text"],
+  .jt-page input[type="email"],
+  .jt-page select,
+  .jt-page textarea {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background-color: #ffffff;
+    color: var(--text);
+  }
+  .jt-page input:focus, .jt-page select:focus, .jt-page textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .jt-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin: 1rem 0;
+  }
+  .jt-checkbox-row input { margin-top: 0.3rem; }
+  .jt-btn {
+    display: inline-block;
+    background-color: var(--primary);
+    color: #ffffff !important;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.75rem 1.4rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .jt-btn:hover { background-color: var(--primary-dark); }
+  .jt-btn-accent { background-color: var(--accent); margin-top: 1rem; }
+  .jt-status {
+    display: none;
+    background-color: var(--success-bg);
+    border-left: 5px solid var(--success-border);
+    color: var(--success-text);
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    margin-top: 1rem;
+  }
+</style>
+<div class="jt-page">
+  <div class="jt-hero">
+    <h1>Safeguarding &amp; Youth Safety</h1>
+    <p>Protecting young people aged 13–17 and neurodivergent jobseekers up to age 25 across the UK.</p>
+  </div>
+
+  <div class="jt-emergency" role="alert">
+    <h2>Need Immediate Help?</h2>
+    <p>If someone is in immediate danger, call <strong>999</strong>. For confidential UK support, call <strong>Childline</strong> on <strong>0800 1111</strong> or the <strong>NSPCC Helpline</strong> on <strong>0808 800 5000</strong>.</p>
+  </div>
+
+  <section class="jt-card">
+    <h2>1. Safety Guidelines for Applicants</h2>
+    <div class="jt-grid-2">
+      <div class="jt-info-box">
+        <h4>Stay on Platform</h4>
+        <p>Keep early messages inside JobTeens. Be wary of anyone asking to move immediately to private social media or encrypted messaging apps.</p>
+      </div>
+      <div class="jt-info-box">
+        <h4>Involve a Trusted Adult</h4>
+        <p>Tell a parent or carer where you are interviewing, who you are meeting, and bring a trusted adult along where appropriate.</p>
+      </div>
+      <div class="jt-info-box">
+        <h4>Public Interview Locations</h4>
+        <p>Only attend interviews at verified business premises or busy public venues—never private residences.</p>
+      </div>
+      <div class="jt-info-box">
+        <h4>Zero Upfront Fees</h4>
+        <p>Legitimate UK employers will never charge you for uniforms, training, equipment, or background checks (DBS).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-card">
+    <h2>2. UK Youth Employment Rules</h2>
+    <ul>
+      <li><strong>Minimum Age:</strong> Part-time work in the UK generally starts at age <strong>13</strong>, subject to local council bylaws.</li>
+      <li><strong>Work Permits:</strong> School-age workers typically need a child employment permit issued by their local authority before starting.</li>
+      <li><strong>Working Hours:</strong> Under-16s cannot work during school hours, before 7:00 am, or after 7:00 pm, and face strict weekly hour caps during term time and school holidays.</li>
+      <li><strong>Reasonable Adjustments:</strong> Neurodivergent applicants aged 18–25 are protected under the Equality Act 2010.</li>
+    </ul>
+  </section>
+
+  <section class="jt-card" id="report-form">
+    <h2>3. Report a Safeguarding Concern</h2>
+    <p>Use this form to report a suspicious job advert, inappropriate message, or safety issue, or email <a href="mailto:safeguarding@jobteens.co.uk">safeguarding@jobteens.co.uk</a> directly. Our Designated Safeguarding Lead reviews every report urgently.</p>
+    <form id="safeguardingForm" style="margin-top: 1.25rem;">
+      <div class="jt-form-group">
+        <label for="reporterRole">Your Role *</label>
+        <select id="reporterRole" name="reporterRole" required>
+          <option value="">Select an option...</option>
+          <option value="applicant">Jobseeker / Applicant</option>
+          <option value="parent">Parent / Carer / Guardian</option>
+          <option value="employer">Employer</option>
+          <option value="public">Member of the Public</option>
+        </select>
+      </div>
+
+      <div class="jt-form-group">
+        <label for="concernType">Type of Concern *</label>
+        <select id="concernType" name="concernType" required>
+          <option value="">Select concern category...</option>
+          <option value="suspicious-job">Suspicious or Illegal Job Listing</option>
+          <option value="inappropriate-contact">Inappropriate Message or Behaviour</option>
+          <option value="underage-violation">Child Employment / Working Hours Breach</option>
+          <option value="scam-fee">Financial Scam or Fee Request</option>
+          <option value="other">Other Safeguarding Concern</option>
+        </select>
+      </div>
+
+      <div class="jt-form-group">
+        <label for="referenceInfo">Employer Name, Username, or Job Title *</label>
+        <input type="text" id="referenceInfo" name="referenceInfo" placeholder="e.g. Acme Retail Ltd - Weekend Assistant" required>
+      </div>
+
+      <div class="jt-form-group">
+        <label for="details">What Happened? *</label>
+        <textarea id="details" name="details" rows="5" placeholder="Include dates, times, and any relevant details..." required></textarea>
+      </div>
+
+      <div class="jt-form-group">
+        <label for="contactEmail">Your Email Address (Optional for follow-up)</label>
+        <input type="email" id="contactEmail" name="contactEmail" placeholder="name@example.co.uk">
+      </div>
+
+      <div class="jt-checkbox-row">
+        <input type="checkbox" id="urgentFlag" name="urgentFlag">
+        <label for="urgentFlag" style="font-weight: 400;">This involves an immediate risk to a young person's safety.</label>
+      </div>
+
+      <button type="submit" class="jt-btn">Submit Safeguarding Report</button>
+      <div id="formStatus" class="jt-status" role="status"></div>
+    </form>
+  </section>
+</div>
+
+<script>
+  document.getElementById('safeguardingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const role = document.getElementById('reporterRole').value;
+    const type = document.getElementById('concernType').value;
+    const ref = document.getElementById('referenceInfo').value;
+    const details = document.getElementById('details').value;
+    const urgent = document.getElementById('urgentFlag').checked ? 'YES - URGENT' : 'Standard';
+
+    const statusBox = document.getElementById('formStatus');
+    statusBox.style.display = 'block';
+    statusBox.innerHTML = '<strong>Report Prepared:</strong> Thank you. Click here to send directly to our safeguarding team: ' +
+      '<a href="mailto:safeguarding@jobteens.co.uk?subject=' + encodeURIComponent('[Safeguarding - ' + urgent + '] ' + type) +
+      '&body=' + encodeURIComponent('Role: ' + role + '\nReference: ' + ref + '\n\nDetails:\n' + details) +
+      '"><strong>Email safeguarding@jobteens.co.uk</strong></a>.';
+  });
+</script>

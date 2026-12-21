@@ -1,0 +1,214 @@
+---
+layout: default
+title: Privacy Policy
+permalink: /privacy.html
+---
+<style>
+  .jt-page {
+    --primary: #1e40af;
+    --primary-dark: #1e3a8a;
+    --accent: #0d9488;
+    --warning-bg: #fef2f2;
+    --warning-border: #dc2626;
+    --warning-text: #991b1b;
+    --success-bg: #f0fdf4;
+    --success-border: #16a34a;
+    --success-text: #166534;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    max-width: 960px;
+    margin: 2rem auto;
+    padding: 0 1.25rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .jt-page * { box-sizing: border-box; }
+  .jt-hero {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #ffffff;
+    padding: 2.25rem 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+  }
+  .jt-hero h1 { font-size: 1.9rem; margin: 0 0 0.5rem; color: #ffffff; }
+  .jt-hero p { font-size: 1.05rem; margin: 0; opacity: 0.95; }
+  .jt-emergency {
+    background-color: var(--warning-bg);
+    border-left: 5px solid var(--warning-border);
+    color: var(--warning-text);
+    padding: 1.25rem 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+  }
+  .jt-emergency h2 { font-size: 1.15rem; margin: 0 0 0.4rem; color: var(--warning-text); }
+  .jt-emergency p { margin: 0; }
+  .jt-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .jt-card h2 {
+    color: var(--primary);
+    font-size: 1.35rem;
+    margin: 0 0 1rem;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  .jt-card h3 {
+    font-size: 1.1rem;
+    margin: 1rem 0 0.4rem;
+    color: var(--text);
+  }
+  .jt-card p { margin: 0 0 0.85rem; }
+  .jt-card ul, .jt-card ol { margin: 0 0 1rem 1.5rem; padding: 0; }
+  .jt-card li { margin-bottom: 0.5rem; }
+  .jt-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  .jt-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  .jt-info-box {
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .jt-info-box h4, .jt-info-box h3 { color: var(--accent); margin: 0 0 0.5rem; font-size: 1.05rem; }
+  .jt-info-box p { margin: 0; }
+  .jt-badge {
+    display: inline-block;
+    background-color: #ccfbf1;
+    color: #0f766e;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.5rem;
+  }
+  .jt-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .jt-form-group { margin-bottom: 1.1rem; }
+  .jt-page label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    font-size: 0.95rem;
+  }
+  .jt-page input[type="text"],
+  .jt-page input[type="email"],
+  .jt-page select,
+  .jt-page textarea {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background-color: #ffffff;
+    color: var(--text);
+  }
+  .jt-page input:focus, .jt-page select:focus, .jt-page textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .jt-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin: 1rem 0;
+  }
+  .jt-checkbox-row input { margin-top: 0.3rem; }
+  .jt-btn {
+    display: inline-block;
+    background-color: var(--primary);
+    color: #ffffff !important;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.75rem 1.4rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .jt-btn:hover { background-color: var(--primary-dark); }
+  .jt-btn-accent { background-color: var(--accent); margin-top: 1rem; }
+  .jt-status {
+    display: none;
+    background-color: var(--success-bg);
+    border-left: 5px solid var(--success-border);
+    color: var(--success-text);
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    margin-top: 1rem;
+  }
+</style>
+<div class="jt-page">
+  <div class="jt-hero">
+    <h1>Privacy Policy</h1>
+    <p>How JobTeens (jobteens.co.uk) protects personal data under UK GDPR, the Data Protection Act 2018, and the UK Children's Code.</p>
+  </div>
+
+  <section class="jt-card">
+    <h2>1. Who We Are</h2>
+    <p><strong>JobTeens</strong> (<code>jobteens.co.uk</code>) is a UK-focused youth employment platform for jobseekers aged 13–17 and neurodivergent applicants aged 18–25. We act as the Data Controller for personal information collected through our website.</p>
+    <p><strong>Last Updated:</strong> December 2026</p>
+  </section>
+
+  <section class="jt-card">
+    <h2>2. Children's Privacy &amp; Age-Appropriate Design</h2>
+    <p>Because our users include young people aged 13–17, we design our service in line with the Information Commissioner's Office (ICO) <strong>Age Appropriate Design Code (Children's Code)</strong>:</p>
+    <ul>
+      <li><strong>High Privacy by Default:</strong> Applicant profiles are never indexed publicly on search engines and are only visible to verified employers when you apply or opt in.</li>
+      <li><strong>Data Minimisation:</strong> We only collect details strictly necessary to match you with suitable jobs (such as your age band, town/postcode area, skills, and CV).</li>
+      <li><strong>Sensitive Details Protection:</strong> Do not upload your National Insurance number, passport, or bank details to your public profile or CV.</li>
+      <li><strong>Neurodiversity Information:</strong> Sharing neurodivergent status (for the 18–25 category or workplace adjustments) is strictly voluntary and treated as Special Category Data under UK GDPR with your explicit consent.</li>
+    </ul>
+  </section>
+
+  <section class="jt-card">
+    <h2>3. Information We Collect</h2>
+    <ul>
+      <li><strong>Applicant Accounts:</strong> Name, email address, age group, general location, CV/work preferences, and messages sent to verified employers.</li>
+      <li><strong>Employer Accounts:</strong> Contact name, business email, company registration details, and job listing content.</li>
+      <li><strong>Safeguarding Reports:</strong> Details submitted via our safeguarding form or <a href="mailto:safeguarding@jobteens.co.uk">safeguarding@jobteens.co.uk</a> to investigate safety concerns.</li>
+      <li><strong>Technical &amp; Advertising Data:</strong> Basic security logs and non-intrusive advertising metrics used to fund and keep JobTeens free for young jobseekers.</li>
+    </ul>
+  </section>
+
+  <section class="jt-card">
+    <h2>4. How We Use &amp; Share Data</h2>
+    <p>We process your data under UK GDPR lawful bases (Contract, Consent, Legitimate Interests, and Vital Interests/Safeguarding) to:</p>
+    <ul>
+      <li>Enable job applications and secure on-platform messaging with verified UK employers.</li>
+      <li>Verify employer legitimacy and prevent fraud or harm.</li>
+      <li>Respond to safeguarding concerns—where a child is at risk of harm, we may share relevant details with UK statutory agencies (such as Police or Local Authority Designated Officers).</li>
+    </ul>
+    <p>We <strong>never sell</strong> young people's personal data to data brokers or third-party marketers.</p>
+  </section>
+
+  <section class="jt-card">
+    <h2>5. Your UK GDPR Rights &amp; Contact</h2>
+    <p>Under UK data protection law, you (or a parent/guardian acting on your behalf where appropriate) have the right to access, correct, download, or delete your personal data at any time.</p>
+    <ul>
+      <li><strong>Privacy &amp; Data Requests:</strong> <a href="mailto:support@jobteens.co.uk">support@jobteens.co.uk</a></li>
+      <li><strong>Safeguarding Concerns:</strong> <a href="mailto:safeguarding@jobteens.co.uk">safeguarding@jobteens.co.uk</a></li>
+      <li><strong>UK Regulator:</strong> You also have the right to lodge a complaint with the UK Information Commissioner's Office (ICO) at <code>ico.org.uk</code>.</li>
+    </ul>
+  </section>
+</div>

@@ -1,0 +1,236 @@
+---
+layout: default
+title: Frequently Asked Questions (FAQ)
+permalink: /faq.html
+---
+<style>
+  .jt-page {
+    --primary: #1e40af;
+    --primary-dark: #1e3a8a;
+    --accent: #0d9488;
+    --warning-bg: #fef2f2;
+    --warning-border: #dc2626;
+    --warning-text: #991b1b;
+    --success-bg: #f0fdf4;
+    --success-border: #16a34a;
+    --success-text: #166534;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    max-width: 960px;
+    margin: 2rem auto;
+    padding: 0 1.25rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .jt-page * { box-sizing: border-box; }
+  .jt-hero {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #ffffff;
+    padding: 2.25rem 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+  }
+  .jt-hero h1 { font-size: 1.9rem; margin: 0 0 0.5rem; color: #ffffff; }
+  .jt-hero p { font-size: 1.05rem; margin: 0; opacity: 0.95; }
+  .jt-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .jt-card h2 {
+    color: var(--primary);
+    font-size: 1.35rem;
+    margin: 0 0 1rem;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  .jt-card h3 {
+    font-size: 1.1rem;
+    margin: 1rem 0 0.4rem;
+    color: var(--text);
+  }
+  .jt-card p { margin: 0 0 0.85rem; }
+  .jt-card ul, .jt-card ol { margin: 0 0 1rem 1.5rem; padding: 0; }
+  .jt-card li { margin-bottom: 0.5rem; }
+  .jt-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  .jt-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  .jt-info-box {
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .jt-info-box h4, .jt-info-box h3 { color: var(--accent); margin: 0 0 0.5rem; font-size: 1.05rem; }
+  .jt-info-box p { margin: 0; }
+  .jt-faq-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    background-color: var(--bg);
+    overflow: hidden;
+  }
+  .jt-faq-item summary {
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text);
+  }
+  .jt-faq-item summary::-webkit-details-marker { display: none; }
+  .jt-faq-item summary::after {
+    content: "+";
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .jt-faq-item[open] summary::after {
+    content: "−";
+  }
+  .jt-faq-answer {
+    padding: 0 1.25rem 1rem;
+    border-top: 1px solid var(--border);
+    background-color: #ffffff;
+    padding-top: 0.85rem;
+  }
+  .jt-faq-answer p:last-child { margin-bottom: 0; }
+  .jt-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .jt-form-group { margin-bottom: 1.1rem; }
+  .jt-page label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    font-size: 0.95rem;
+  }
+  .jt-page input[type="text"],
+  .jt-page input[type="email"],
+  .jt-page select,
+  .jt-page textarea {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background-color: #ffffff;
+    color: var(--text);
+  }
+  .jt-page input:focus, .jt-page select:focus, .jt-page textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .jt-btn {
+    display: inline-block;
+    background-color: var(--primary);
+    color: #ffffff !important;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.75rem 1.4rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .jt-btn:hover { background-color: var(--primary-dark); }
+  .jt-status {
+    display: none;
+    background-color: var(--success-bg);
+    border-left: 5px solid var(--success-border);
+    color: var(--success-text);
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    margin-top: 1rem;
+  }
+</style>
+<div class="jt-page">
+  <div class="jt-hero">
+    <h1>Frequently Asked Questions</h1>
+    <p>Answers for young jobseekers, parents and carers, and UK employers using JobTeens.</p>
+  </div>
+
+  <section class="jt-card">
+    <h2>For Jobseekers &amp; Parents</h2>
+
+    <details class="jt-faq-item" open>
+      <summary>Who can use JobTeens to look for jobs?</summary>
+      <div class="jt-faq-answer">
+        <p>JobTeens is open to UK residents aged <strong>13–17</strong>, as well as neurodivergent UK applicants aged <strong>18–25</strong>. Users must be at least 13 years old to create an account.</p>
+      </div>
+    </details>
+
+    <details class="jt-faq-item">
+      <summary>Is JobTeens completely free to use?</summary>
+      <div class="jt-faq-answer">
+        <p>Yes. JobTeens is 100% free for applicants. We fund the platform through non-intrusive website adverts so young jobseekers never have to pay to browse or apply.</p>
+      </div>
+    </details>
+
+    <details class="jt-faq-item">
+      <summary>Do I need a work permit if I'm under 16?</summary>
+      <div class="jt-faq-answer">
+        <p>In most parts of the UK, if you are under the minimum school leaving age, your employer must apply for a free <strong>child employment permit</strong> from your local council before you start work. Employers verified on JobTeens are informed of this requirement.</p>
+      </div>
+    </details>
+
+    <details class="jt-faq-item">
+      <summary>How do you keep young jobseekers safe?</summary>
+      <div class="jt-faq-answer">
+        <p>All employers undergo UK registration and domain checks before posting jobs, all listings are moderated against youth employment rules, and applicant profiles are hidden from public search engines. Read our <a href="{ '/safeguarding.html' | relative_url }">Safeguarding Guide</a> for full details.</p>
+      </div>
+    </details>
+
+    <details class="jt-faq-item">
+      <summary>What should I do if a job or message looks suspicious?</summary>
+      <div class="jt-faq-answer">
+        <p>Stop replying immediately, tell a parent or trusted adult, and report it via our <a href="{ '/safeguarding.html#report-form' | relative_url }">Safeguarding Report Form</a> or email <a href="mailto:safeguarding@jobteens.co.uk">safeguarding@jobteens.co.uk</a>.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="jt-card">
+    <h2>For Employers</h2>
+
+    <details class="jt-faq-item">
+      <summary>How do we become a Verified Employer?</summary>
+      <div class="jt-faq-answer">
+        <p>Submit your UK business details (such as Companies House or Charity Commission number) and official work email via our <a href="{ '/employers.html#employer-apply' | relative_url }">Employer Verification Form</a>. Once approved, you'll receive the Verified Employer badge.</p>
+      </div>
+    </details>
+
+    <details class="jt-faq-item">
+      <summary>What hours can 13–17 year olds legally work in the UK?</summary>
+      <div class="jt-faq-answer">
+        <p>Under-16s cannot work during school hours, before 7:00 am, or after 7:00 pm, and have strict weekly limits during term time (typically up to 12 hours) and school holidays. 16–17 year olds are protected under the UK Working Time Regulations with mandatory rest breaks.</p>
+      </div>
+    </details>
+
+    <details class="jt-faq-item">
+      <summary>Do we need special insurance to hire under-18s?</summary>
+      <div class="jt-faq-answer">
+        <p>Standard UK <strong>Employers' Liability Insurance</strong> covers young workers, provided you complete a young person's risk assessment taking their age and lack of workplace experience into account.</p>
+      </div>
+    </details>
+  </section>
+</div>

@@ -1,0 +1,109 @@
+---
+layout: default
+title: Page Not Found (404)
+permalink: /404.html
+---
+<style>
+  .jt-404-page {
+    --primary: #1e40af;
+    --primary-dark: #1e3a8a;
+    --accent: #0d9488;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    max-width: 720px;
+    margin: 3rem auto;
+    padding: 0 1.25rem;
+    text-align: center;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .jt-404-page * { box-sizing: border-box; }
+  .jt-404-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2.75rem 2rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  }
+  .jt-404-code {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #ffffff;
+    font-size: 3rem;
+    font-weight: 800;
+    padding: 0.4rem 1.4rem;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    letter-spacing: 2px;
+  }
+  .jt-404-card h1 {
+    font-size: 1.75rem;
+    margin: 0 0 0.75rem;
+    color: var(--text);
+  }
+  .jt-404-card p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin: 0 auto 1.75rem;
+    max-width: 520px;
+  }
+  .jt-404-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.85rem;
+    margin-bottom: 2rem;
+  }
+  .jt-404-btn {
+    display: inline-block;
+    background-color: var(--primary);
+    color: #ffffff !important;
+    text-decoration: none;
+    padding: 0.75rem 1.4rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.98rem;
+  }
+  .jt-404-btn:hover { background-color: var(--primary-dark); }
+  .jt-404-btn-secondary {
+    background-color: var(--bg);
+    color: var(--text) !important;
+    border: 1px solid var(--border);
+  }
+  .jt-404-btn-secondary:hover { background-color: #e2e8f0; }
+  .jt-404-links {
+    border-top: 1px solid var(--border);
+    padding-top: 1.25rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .jt-404-links a {
+    color: var(--primary);
+    text-decoration: none;
+    margin: 0 0.5rem;
+    font-weight: 500;
+  }
+  .jt-404-links a:hover { text-decoration: underline; }
+</style>
+
+<div class="jt-404-page">
+  <div class="jt-404-card">
+    <div class="jt-404-code">404</div>
+    <h1>Oops! We couldn't find that page.</h1>
+    <p>The job listing may have expired, or the link you followed might be broken or moved.</p>
+
+    <div class="jt-404-actions">
+      <a href="{{ '/' | relative_url }}" class="jt-404-btn">Browse Active Jobs</a>
+      <a href="{{ '/employers.html' | relative_url }}" class="jt-404-btn jt-404-btn-secondary">For Employers</a>
+      <a href="{{ '/safeguarding.html' | relative_url }}" class="jt-404-btn jt-404-btn-secondary">Safeguarding Guide</a>
+    </div>
+
+    <div class="jt-404-links">
+      Need help? Contact <a href="mailto:support@jobteens.co.uk">support@jobteens.co.uk</a> or
+      <a href="{{ '/safeguarding.html#report-form' | relative_url }}">report a concern</a>.
+    </div>
+  </div>
+</div>

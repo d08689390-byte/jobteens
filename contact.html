@@ -1,0 +1,235 @@
+---
+layout: default
+title: Contact Us
+permalink: /contact.html
+---
+<style>
+  .jt-page {
+    --primary: #1e40af;
+    --primary-dark: #1e3a8a;
+    --accent: #0d9488;
+    --warning-bg: #fef2f2;
+    --warning-border: #dc2626;
+    --warning-text: #991b1b;
+    --success-bg: #f0fdf4;
+    --success-border: #16a34a;
+    --success-text: #166534;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    max-width: 960px;
+    margin: 2rem auto;
+    padding: 0 1.25rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .jt-page * { box-sizing: border-box; }
+  .jt-hero {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #ffffff;
+    padding: 2.25rem 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+  }
+  .jt-hero h1 { font-size: 1.9rem; margin: 0 0 0.5rem; color: #ffffff; }
+  .jt-hero p { font-size: 1.05rem; margin: 0; opacity: 0.95; }
+  .jt-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+  .jt-card h2 {
+    color: var(--primary);
+    font-size: 1.35rem;
+    margin: 0 0 1rem;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  .jt-card h3 {
+    font-size: 1.1rem;
+    margin: 1rem 0 0.4rem;
+    color: var(--text);
+  }
+  .jt-card p { margin: 0 0 0.85rem; }
+  .jt-card ul, .jt-card ol { margin: 0 0 1rem 1.5rem; padding: 0; }
+  .jt-card li { margin-bottom: 0.5rem; }
+  .jt-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  .jt-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  .jt-info-box {
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .jt-info-box h4, .jt-info-box h3 { color: var(--accent); margin: 0 0 0.5rem; font-size: 1.05rem; }
+  .jt-info-box p { margin: 0; }
+  .jt-badge {
+    display: inline-block;
+    background-color: #ccfbf1;
+    color: #0f766e;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.5rem;
+  }
+  .jt-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .jt-form-group { margin-bottom: 1.1rem; }
+  .jt-page label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    font-size: 0.95rem;
+  }
+  .jt-page input[type="text"],
+  .jt-page input[type="email"],
+  .jt-page select,
+  .jt-page textarea {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    background-color: #ffffff;
+    color: var(--text);
+  }
+  .jt-page input:focus, .jt-page select:focus, .jt-page textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .jt-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin: 1rem 0;
+  }
+  .jt-checkbox-row input { margin-top: 0.3rem; }
+  .jt-btn {
+    display: inline-block;
+    background-color: var(--primary);
+    color: #ffffff !important;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.75rem 1.4rem;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .jt-btn:hover { background-color: var(--primary-dark); }
+  .jt-btn-accent { background-color: var(--accent); margin-top: 1rem; }
+  .jt-status {
+    display: none;
+    background-color: var(--success-bg);
+    border-left: 5px solid var(--success-border);
+    color: var(--success-text);
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    margin-top: 1rem;
+  }
+</style>
+<div class="jt-page">
+  <div class="jt-hero">
+    <h1>Contact JobTeens</h1>
+    <p>Get in touch with our support, safeguarding, or employer partnerships team in the UK.</p>
+  </div>
+
+  <section class="jt-card">
+    <h2>Direct Email Channels</h2>
+    <div class="jt-grid-3">
+      <div class="jt-info-box">
+        <h4>General &amp; Applicant Support</h4>
+        <p>Account help, technical issues, and UK GDPR data requests.</p>
+        <p style="margin-top: 0.6rem;"><strong><a href="mailto:support@jobteens.co.uk">support@jobteens.co.uk</a></strong></p>
+      </div>
+      <div class="jt-info-box">
+        <h4>Safeguarding &amp; Safety</h4>
+        <p>Report a suspicious advert, message, or urgent youth safety issue.</p>
+        <p style="margin-top: 0.6rem;"><strong><a href="mailto:safeguarding@jobteens.co.uk">safeguarding@jobteens.co.uk</a></strong></p>
+      </div>
+      <div class="jt-info-box">
+        <h4>Employer &amp; Business Enquiries</h4>
+        <p>Employer verification, job postings, and partnerships.</p>
+        <p style="margin-top: 0.6rem;"><strong><a href="mailto:business.enquiries@jobteens.co.uk">business.enquiries@jobteens.co.uk</a></strong></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-card" id="contact-form">
+    <h2>Send Us a Message</h2>
+    <p>Fill out the form below and choose the right department for your enquiry.</p>
+    <form id="contactForm" style="margin-top: 1.25rem;">
+      <div class="jt-form-grid">
+        <div class="jt-form-group">
+          <label for="senderName">Your Name *</label>
+          <input type="text" id="senderName" name="senderName" required>
+        </div>
+        <div class="jt-form-group">
+          <label for="senderEmail">Your Email Address *</label>
+          <input type="email" id="senderEmail" name="senderEmail" placeholder="you@example.co.uk" required>
+        </div>
+      </div>
+
+      <div class="jt-form-group">
+        <label for="department">Department *</label>
+        <select id="department" name="department" required>
+          <option value="support@jobteens.co.uk">General Support (Applicants / Parents)</option>
+          <option value="business.enquiries@jobteens.co.uk">Employer &amp; Business Enquiries</option>
+          <option value="safeguarding@jobteens.co.uk">Safeguarding Team</option>
+        </select>
+      </div>
+
+      <div class="jt-form-group">
+        <label for="subject">Subject *</label>
+        <input type="text" id="subject" name="subject" placeholder="How can we help?" required>
+      </div>
+
+      <div class="jt-form-group">
+        <label for="messageBody">Message *</label>
+        <textarea id="messageBody" name="messageBody" rows="5" placeholder="Write your message here..." required></textarea>
+      </div>
+
+      <button type="submit" class="jt-btn">Prepare Message</button>
+      <div id="contactStatus" class="jt-status" role="status"></div>
+    </form>
+  </section>
+</div>
+
+<script>
+  document.getElementById('contactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = document.getElementById('senderName').value;
+    const email = document.getElementById('senderEmail').value;
+    const dept = document.getElementById('department').value;
+    const subject = document.getElementById('subject').value;
+    const body = document.getElementById('messageBody').value;
+
+    const statusBox = document.getElementById('contactStatus');
+    statusBox.style.display = 'block';
+    statusBox.innerHTML = '<strong>Message Ready:</strong> Thank you, <em>' +
+      name.replace(/</g, '&lt;') + '</em>. Click below to send directly to <strong>' + dept + '</strong>:<br>' +
+      '<a href="mailto:' + dept + '?subject=' + encodeURIComponent('[JobTeens Contact] ' + subject) +
+      '&body=' + encodeURIComponent('From: ' + name + ' (' + email + ')\n\n' + body) +
+      '"><strong>Open &amp; Send Email</strong></a>';
+  });
+</script>
