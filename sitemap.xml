@@ -1,12 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://sitemaps.org/schema/sitemaps/0.9">
   <url>
+    <loc>https://jobteens.co.uk/404</loc>
+  </url>
+  <url>
+    <loc>https://jobteens.co.uk/about</loc>
+  </url>
+  <url>
+    <loc>https://jobteens.co.uk/contact</loc>
+  </url>
+  <url>
+    <loc>https://jobteens.co.uk/employers</loc>
+  </url>
+  <url>
+    <loc>https://jobteens.co.uk/faq</loc>
+  </url>
+  <url>
     <loc>https://jobteens.co.uk/</loc>
   </url>
   <url>
     <loc>https://jobteens.co.uk/login</loc>
   </url>
   <url>
+    <loc>https://jobteens.co.uk/privacy</loc>
+  </url>
+  <url>
+    <loc>https://jobteens.co.uk/safeguarding</loc>
+  </url>
+  <url>
     <loc>https://jobteens.co.uk/signup</loc>
+  </url>
+  <url>
+    <loc>https://jobteens.co.uk/terms</loc>
   </url>
 </urlset>
