@@ -105,6 +105,31 @@ function isValidEmail(email) {
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+async function createUserSession(auth0User, env, origin) {
+  if (typeof auth0User.sub !== "string" || auth0User.sub.length > 255) {
+    return jsonResponse({ error: "Unable to verify this account. Please try again." }, 502, origin);
+  }
+
+  const user = {
+    sub: auth0User.sub,
+    email: typeof auth0User.email === "string" ? auth0User.email.slice(0, 320) : "",
+    name: typeof auth0User.name === "string" ? auth0User.name.slice(0, 200) : "",
+  };
+  const token = await createSessionToken(user, env.SESSION_SECRET);
+  return jsonResponse({ user }, 200, origin, {
+    "Set-Cookie": sessionCookie(token, SESSION_LIFETIME_SECONDS),
+  });
+}
+
+async function getAuth0User(accessToken, env) {
+  const userResponse = await fetch(`https://${env.AUTH0_DOMAIN}/userinfo`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!userResponse.ok) return null;
+  return userResponse.json();
+}
+
 async function handleLogin(request, env, origin) {
   let credentials;
   try {
@@ -148,30 +173,42 @@ async function handleLogin(request, env, origin) {
       return jsonResponse({ error: "Unable to verify this account. Please try again." }, 502, origin);
     }
 
-    const userResponse = await fetch(`https://${env.AUTH0_DOMAIN}/userinfo`, {
-      headers: { Authorization: `Bearer ${tokens.access_token}` },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!userResponse.ok) {
+    const auth0User = await getAuth0User(tokens.access_token, env);
+    if (!auth0User) {
       return jsonResponse({ error: "Unable to verify this account. Please try again." }, 502, origin);
     }
-
-    const auth0User = await userResponse.json();
-    if (typeof auth0User.sub !== "string" || auth0User.sub.length > 255) {
-      return jsonResponse({ error: "Unable to verify this account. Please try again." }, 502, origin);
-    }
-
-    const user = {
-      sub: auth0User.sub,
-      email: typeof auth0User.email === "string" ? auth0User.email.slice(0, 320) : "",
-      name: typeof auth0User.name === "string" ? auth0User.name.slice(0, 200) : "",
-    };
-    const token = await createSessionToken(user, env.SESSION_SECRET);
-    return jsonResponse({ user }, 200, origin, {
-      "Set-Cookie": sessionCookie(token, SESSION_LIFETIME_SECONDS),
-    });
+    return await createUserSession(auth0User, env, origin);
   } catch (error) {
     console.error("JobTeens authentication request failed:", error);
+    return jsonResponse({ error: "Authentication is temporarily unavailable." }, 503, origin);
+  }
+}
+
+async function handleSocialLogin(request, env, origin) {
+  let credentials;
+  try {
+    credentials = await request.json();
+  } catch {
+    return jsonResponse({ error: "Invalid authentication response." }, 400, origin);
+  }
+
+  const accessToken = credentials?.accessToken;
+  if (typeof accessToken !== "string" || accessToken.length < 1 || accessToken.length > 8192) {
+    return jsonResponse({ error: "Invalid authentication response." }, 400, origin);
+  }
+  if (!env.AUTH0_DOMAIN) {
+    console.error("Auth0 Worker variables are not configured.");
+    return jsonResponse({ error: "Authentication is temporarily unavailable." }, 503, origin);
+  }
+
+  try {
+    const auth0User = await getAuth0User(accessToken, env);
+    if (!auth0User) {
+      return jsonResponse({ error: "Unable to verify this account. Please sign in again." }, 401, origin);
+    }
+    return await createUserSession(auth0User, env, origin);
+  } catch (error) {
+    console.error("JobTeens social authentication request failed:", error);
     return jsonResponse({ error: "Authentication is temporarily unavailable." }, 503, origin);
   }
 }
@@ -205,6 +242,13 @@ export default {
       return handleLogin(request, env, origin);
     }
 
+    if (url.pathname === "/auth/social" && request.method === "POST") {
+      if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) {
+        return jsonResponse({ error: "Content-Type must be application/json." }, 415, origin);
+      }
+      return handleSocialLogin(request, env, origin);
+    }
+
     if (url.pathname === "/auth/session" && request.method === "GET") {
       const token = getSessionCookie(request);
       const user = token ? await readSessionToken(token, env.SESSION_SECRET) : null;
@@ -222,7 +266,7 @@ export default {
       });
     }
 
-    if (["/auth/login", "/auth/session", "/auth/logout"].includes(url.pathname)) {
+    if (["/auth/login", "/auth/social", "/auth/session", "/auth/logout"].includes(url.pathname)) {
       return jsonResponse({ error: "Method not allowed." }, 405, origin, {
         Allow: url.pathname === "/auth/session" ? "GET, OPTIONS" : "POST, OPTIONS",
       });

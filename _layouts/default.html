@@ -17,10 +17,7 @@
   <!-- 2. Shared Auth0 Initialization -->
   <script>
     const savedReturn = localStorage.getItem('jobteens_return_to');
-    if (savedReturn && window.location.pathname === '/') {
-      localStorage.removeItem('jobteens_return_to');
-      window.location.replace(savedReturn);
-    }
+    let handlingAuthCallback = false;
 
     function waitForAuth0(timeoutMs = 5000) {
       return new Promise((resolve, reject) => {
@@ -56,10 +53,44 @@
         window.history.replaceState({}, '', window.location.pathname);
       }
 
-      // Handle redirect callback after login/signup
+      // Complete Auth0 callbacks before navigating to the requested page.
       if (window.location.search.includes('code=') && window.location.search.includes('state=')) {
-        await client.handleRedirectCallback();
+        handlingAuthCallback = true;
+        const callbackResult = await client.handleRedirectCallback();
         window.history.replaceState({}, '', window.location.pathname);
+
+        const accessToken = await client.getTokenSilently();
+        const sessionResponse = await fetch('https://auth.jobteens.co.uk/auth/social', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken })
+        });
+        const sessionResult = await sessionResponse.json();
+        if (!sessionResponse.ok) {
+          throw new Error(sessionResult.error || 'Unable to complete sign-in. Please try again.');
+        }
+
+        localStorage.setItem('jt_logged_in', 'true');
+        const redirectTarget = callbackResult?.appState?.targetUrl || savedReturn;
+        if (redirectTarget) {
+          try {
+            const target = new URL(redirectTarget, window.location.origin);
+            const allowedHosts = [
+              'jobteens.co.uk',
+              'www.jobteens.co.uk',
+              'employers.jobteens.co.uk',
+              'admin.jobteens.co.uk'
+            ];
+            if (target.origin === window.location.origin ||
+                (target.protocol === 'https:' && allowedHosts.includes(target.hostname))) {
+              localStorage.removeItem('jobteens_return_to');
+              window.location.replace(target.href);
+            }
+          } catch (error) {
+            console.warn('Ignoring invalid post-login destination:', error);
+          }
+        }
       }
 
       // Toggle header/nav items based on auth state once DOM is ready
@@ -92,6 +123,9 @@
       return client;
     })().catch(err => {
       console.warn('Auth0 initialization skipped:', err);
+      if (handlingAuthCallback) {
+        alert(err.message || 'Sign-in could not be completed. Please try again.');
+      }
       return null;
     });
 

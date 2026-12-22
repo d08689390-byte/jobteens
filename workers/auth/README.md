@@ -1,6 +1,6 @@
 # JobTeens authentication Worker
 
-This Worker serves the login API at `https://auth.jobteens.co.uk/auth`. It exchanges credentials with Auth0 and issues an eight-hour, signed, HttpOnly cookie shared by the JobTeens subdomains.
+This Worker serves the login API at `https://auth.jobteens.co.uk/auth`. It exchanges password or verified Auth0 social-login credentials and issues an eight-hour, signed, HttpOnly cookie shared by the JobTeens subdomains.
 
 ## Deploy
 
