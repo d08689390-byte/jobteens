@@ -139,8 +139,8 @@ title: Log in - JobTeens
         </select>
       </div>
       <div class="form-group">
-        <label for="identifier">Email or Phone Number</label>
-        <input type="text" id="identifier" required autocomplete="username">
+        <label for="identifier">Email Address</label>
+        <input type="email" id="identifier" required autocomplete="username">
       </div>
       <div class="form-group">
         <label for="password">Password</label>
@@ -176,98 +176,126 @@ title: Log in - JobTeens
 </div>
 
 <script>
-  
+  (() => {
+    const roleSelect = document.getElementById('accountRole');
+    const errorBox = document.getElementById('errorBox');
+    const requestedReturnTo = new URLSearchParams(window.location.search).get('returnTo');
+    const authApi = 'https://auth.jobteens.co.uk/auth';
 
-    // Pre-select dropdown if coming from admin/employer subdomain or saved role
-    const params = new URLSearchParams(window.location.search);
-    const returnToParam = params.get('returnTo') || '';
-    const ref = document.referrer || '';
-    const source = (returnToParam + ' ' + ref).toLowerCase();
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = 'block';
+    }
 
-    if (source.includes('admin.jobteens.co.uk')) {
-      roleSelect.value = 'staff';
-    } else if (source.includes('employers.jobteens.co.uk')) {
-      roleSelect.value = 'employer';
-    } else if (localStorage.getItem('jt_role')) {
-      roleSelect.value = localStorage.getItem('jt_role');
+    async function getServerSession() {
+      const response = await fetch(`${authApi}/session`, { credentials: 'include' });
+      if (!response.ok) return null;
+      const result = await response.json();
+      return result.user || null;
     }
 
     function getPostLoginRedirect() {
       const selectedRole = roleSelect.value;
       localStorage.setItem('jt_role', selectedRole);
+      const returnTo = requestedReturnTo || localStorage.getItem('jobteens_return_to');
 
-      if (returnToParam && returnToParam.startsWith('https://')) {
-        return returnToParam;
-      }
-
-      if (selectedRole === 'staff') {
-        return 'https://admin.jobteens.co.uk/account.html';
-      }
-      if (selectedRole === 'employer') {
-        return 'https://employers.jobteens.co.uk/account.html';
-      }
-      return 'https://jobteens.co.uk/account.html';
-    }
-
-    if (typeof auth0 === 'undefined') {
-      showError('Authentication library failed to load. Please refresh the page.');
-      return;
-    }
-
-
-    if (window.location.search.includes('code=') || window.location.search.includes('error=')) {
-      try {
-        const result = await auth0Client.handleRedirectCallback();
-        localStorage.setItem('jt_logged_in', 'true');
-        const finalUrl = result?.appState?.targetUrl || localStorage.getItem('jobteens_return_to') || getPostLoginRedirect();
-        localStorage.removeItem('jobteens_return_to');
-        window.location.replace(finalUrl);
-        return;
-      } catch (err) {
-        showError(err.error_description || err.message || 'Login failed. Please try again.');
-        window.history.replaceState({}, '', window.location.pathname);
-      }
-    }
-
-    if (await auth0Client.isAuthenticated()) {
-      localStorage.setItem('jt_logged_in', 'true');
-      window.location.replace(getPostLoginRedirect());
-      return;
-    }
-
-    function startLogin(connectionName, loginHint) {
-      const targetDestination = getPostLoginRedirect();
-      localStorage.setItem('jobteens_return_to', targetDestination);
-
-      const authParams = {};
-      if (connectionName) authParams.connection = connectionName;
-      if (loginHint) authParams.login_hint = loginHint;
-
-      auth0Client.loginWithRedirect({
-        authorizationParams: authParams,
-        appState: {
-          targetUrl: targetDestination,
-          role: roleSelect.value
+      if (returnTo) {
+        try {
+          const target = new URL(returnTo, window.location.origin);
+          const allowedHosts = ['jobteens.co.uk', 'www.jobteens.co.uk', 'employers.jobteens.co.uk', 'admin.jobteens.co.uk'];
+          if (target.origin === window.location.origin ||
+              (target.protocol === 'https:' && allowedHosts.includes(target.hostname))) {
+            return target.href;
+          }
+        } catch {
+          // Ignore malformed return destinations and use the role-based destination.
         }
-      });
+      }
+
+      if (selectedRole === 'staff') return 'https://admin.jobteens.co.uk/account.html';
+      if (selectedRole === 'employer') return 'https://employers.jobteens.co.uk/account.html';
+      return new URL('/account.html', window.location.origin).href;
     }
 
-    document.getElementById('loginForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const identifier = document.getElementById('identifier').value.trim();
-      startLogin('Username-Password-Authentication', identifier);
-    });
+    async function initializeLogin() {
+      const source = `${requestedReturnTo || ''} ${document.referrer || ''}`.toLowerCase();
+      const savedRole = localStorage.getItem('jt_role');
+      if (source.includes('admin.jobteens.co.uk')) {
+        roleSelect.value = 'staff';
+      } else if (source.includes('employers.jobteens.co.uk')) {
+        roleSelect.value = 'employer';
+      } else if (['user', 'employer', 'staff'].includes(savedRole)) {
+        roleSelect.value = savedRole;
+      }
 
-    document.getElementById('btnGoogle').addEventListener('click', () => {
-      startLogin('google-oauth2');
-    });
+      const serverUser = await getServerSession().catch(() => null);
+      const client = await window.auth0Promise;
+      if (serverUser || (client && await client.isAuthenticated())) {
+        localStorage.setItem('jt_logged_in', 'true');
+        const destination = getPostLoginRedirect();
+        localStorage.removeItem('jobteens_return_to');
+        window.location.replace(destination);
+      }
+    }
 
-    document.getElementById('btnGitHub').addEventListener('click', () => {
-      startLogin('github');
-    });
+    async function loginWithPassword() {
+      const submitButton = document.querySelector('#loginForm button[type="submit"]');
+      errorBox.style.display = 'none';
+      submitButton.disabled = true;
+      submitButton.textContent = 'Signing in...';
 
-    document.getElementById('btnGitLab').addEventListener('click', () => {
-      startLogin('gitlab');
+      try {
+        const response = await fetch(`${authApi}/login`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('identifier').value.trim(),
+            password: document.getElementById('password').value
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Login failed. Check your email and password.');
+
+        const destination = getPostLoginRedirect();
+        localStorage.setItem('jt_logged_in', 'true');
+        localStorage.removeItem('jobteens_return_to');
+        window.location.replace(destination);
+      } catch (error) {
+        showError(error.message || 'Login failed. Please try again.');
+        submitButton.disabled = false;
+        submitButton.textContent = 'Log in';
+      }
+    }
+
+    async function startLogin(connectionName, loginHint) {
+      try {
+        const client = await window.auth0Promise;
+        if (!client) throw new Error('Authentication is unavailable right now. Please try again later.');
+
+        const targetDestination = getPostLoginRedirect();
+        localStorage.setItem('jobteens_return_to', targetDestination);
+        const authorizationParams = {};
+        if (connectionName) authorizationParams.connection = connectionName;
+        if (loginHint) authorizationParams.login_hint = loginHint;
+
+        await client.loginWithRedirect({
+          authorizationParams,
+          appState: { targetUrl: targetDestination, role: roleSelect.value }
+        });
+      } catch (error) {
+        showError(error.message || 'Login failed. Please try again.');
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      loginWithPassword();
     });
-  });
+    document.getElementById('btnGoogle').addEventListener('click', () => startLogin('google-oauth2'));
+    document.getElementById('btnGitHub').addEventListener('click', () => startLogin('github'));
+    document.getElementById('btnGitLab').addEventListener('click', () => startLogin('gitlab'));
+
+    initializeLogin().catch(error => showError(error.message || 'Login failed. Please try again.'));
+  })();
 </script>
