@@ -1,0 +1,12 @@
+name = "jobteens-auth"
+main = "index.mjs"
+compatibility_date = "2026-12-22"
+workers_dev = false
+
+routes = [
+  { pattern = "auth.jobteens.co.uk", custom_domain = true }
+]
+
+[vars]
+AUTH0_DOMAIN = "dev-yvlegzq228y4jjem.uk.auth0.com"
+AUTH0_CLIENT_ID = "7RVrz4QVQnx5KYvWQgbFgAqpYrgmK19I"
