@@ -1,0 +1,22 @@
+{
+  "functions": {
+    "source": "jobteens"
+  },
+  "hosting": {
+    "public": "jobteens/auth-hosting",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/auth/**",
+        "function": {
+          "functionId": "authApi",
+          "region": "us-central1"
+        }
+      }
+    ]
+  }
+}

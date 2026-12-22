@@ -16,132 +16,87 @@ title: Sign up - JobTeens
   .divider:not(:empty)::after { margin-left: .25em; }
   .social-btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer; font-weight: bold; margin-bottom: 10px; width: 100%; font-size: 14px; }
   .social-btn:hover { background: #f9f9f9; }
+  .error-box { display: none; background: #fee2e2; color: #b91c1c; padding: 10px; border-radius: 6px; margin-bottom: 16px; }
 </style>
 
 <main class="auth-page">
   <h1>Sign up</h1>
   <p style="color:#666; margin-bottom:20px;">Create your youth-powered JobTeens account.</p>
+  <p>Continue to our secure sign-up page to create your password and finish setting up your account.</p>
+  <div id="signup-error" class="error-box" role="alert"></div>
 
-  <form id="signup-form" class="auth-form" onsubmit="event.preventDefault(); localStorage.setItem('loggedIn', 'true'); window.location.href='./';">
-    <label for="signup-name">Full Name</label>
-    <!-- FIXED: Added autocomplete="name" -->
-    <input id="signup-name" type="text" placeholder="John Doe" autocomplete="name" required>
-
+  <form id="signup-form" class="auth-form">
     <label for="signup-email">Email Address</label>
-    <!-- FIXED: Added autocomplete="email" -->
     <input id="signup-email" type="email" placeholder="name@example.com" autocomplete="email" required>
-
-    <label for="signup-phone">Phone Number</label>
-    <!-- FIXED: Added autocomplete="tel" -->
-    <input id="signup-phone" type="tel" placeholder="e.g. +447123456789" autocomplete="tel" required>
-
-    <label for="signup-password">Create Password</label>
-    <!-- FIXED: Added autocomplete="new-password" for proper browser password generation mechanics -->
-    <input id="signup-password" type="password" autocomplete="new-password" required>
-
-    <button type="button" onclick="authLogin({ authorizationParams: { screen_hint: 'signup', redirect_uri: window.location.origin + '/account.html' } })">Create Account</button>
+    <button id="signup-submit" type="submit">Continue to sign up</button>
   </form>
 
   <div class="divider">or sign up with</div>
 
-  <button type="button" onclick="authLogin({ authorizationParams: { connection: 'google-oauth2', redirect_uri: window.location.origin + '/account.html' } })">Google</button>
-  <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Google_Favicon_2025.svg/3840px-Google_Favicon_2025.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail" style="width:16px; height:16px;" alt="Google logo">
-  <button type="button" onclick="authLogin({ authorizationParams: { connection: 'github', redirect_uri: window.location.origin + '/account.html' } })">GitHub</button>
-  <img src="https://github.githubassets.com/favicons/favicon.png" style="width:16px; height:16px;" alt="GitHub logo">
-
-  
+  <button type="button" class="social-btn" data-connection="google-oauth2">Sign up with Google</button>
+  <button type="button" class="social-btn" data-connection="github">Sign up with GitHub</button>
 
   <p style="margin-top:20px; font-size:14px; text-align:center;">Already have an account? <a href="{{ '/login.html' | relative_url }}">Log in</a></p>
 </main>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const registerForm = document.getElementById('register-form');
-    const statusBox = document.getElementById('auth-status');
-    const registerBtn = document.getElementById('register-btn');
+  (() => {
+    const form = document.getElementById('signup-form');
+    const emailInput = document.getElementById('signup-email');
+    const submitButton = document.getElementById('signup-submit');
+    const errorBox = document.getElementById('signup-error');
+    const accountUrl = new URL('/account.html', window.location.origin).href;
 
-    // OPTIONAL: Keep hooks for your contextual legacy layout prompts safely isolated
-    document.getElementById("login-email")?.addEventListener("click", () => {
-      const email = prompt("Email:");
-      const pass = prompt("Password:");
-      if (email && pass) {
-        signInWithEmailAndPassword(auth, email, pass)
-          .then(() => alert("Logged In!"))
-          .catch(err => alert(err.message));
-      }
-    });
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = 'block';
+      submitButton.disabled = false;
+      submitButton.textContent = 'Continue to sign up';
+    }
 
-    document.getElementById("login-google")?.addEventListener("click", () => {
-      signInWithPopup(auth, new GoogleAuthProvider())
-        .then(() => alert("Logged In via Google!"))
-        .catch(err => alert(err.message));
-    });
-
-    // REGISTER HANDLER
-    // FIXED: Switched "click" event to "submit" to prevent bypass vulnerabilities
-    registerForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      
-      const email = document.getElementById("reg-email").value;
-      const pass = document.getElementById("reg-pass").value;
-      const age = parseInt(document.getElementById("reg-age").value, 10);
-
-      // Simple Guard: Enforce programmatic age restrictions for JobTeens criteria
-      if (age < 13) {
-        showStatus("Registration Error: You must be at least 13 years old to use JobTeens.", "error");
-        return;
-      }
-
-      // Enter visual processing state
-      registerBtn.disabled = true;
-      registerBtn.innerText = "Creating Account...";
-      statusBox.style.display = 'none';
+    async function beginSignup(connection) {
+      errorBox.style.display = 'none';
+      submitButton.disabled = true;
+      submitButton.textContent = 'Redirecting...';
 
       try {
-        // 1. Create account authentication node 
-        const userCred = await createUserWithEmailAndPassword(auth, email, pass);
+        const client = await window.auth0Promise;
+        if (!client) throw new Error('Authentication is unavailable right now. Please try again later.');
 
-        // 2. Initialize Firestore profile record metadata entries
-        await setDoc(doc(db, "users", userCred.user.uid), {
-          email: email,
-          age: age,
-          cv: null,
-          createdAt: new Date().toISOString()
-        });
-
-        showStatus("🎉 Account created successfully! Redirecting...", "success");
-        
-        // Wait briefly so the user sees the success message before changing pages
-        setTimeout(() => {
-          localStorage.setItem('loggedIn', 'true');
-          window.location.href = "./";
-        }, 1500);
-
-      } catch (error) {
-        console.error("Registration Failure:", error);
-        
-        // Human-friendly translations for common Firebase Auth issues
-        let friendlyMessage = error.message;
-        if (error.code === 'auth/email-already-in-use') {
-          friendlyMessage = "This email address is already linked to an existing account.";
-        } else if (error.code === 'auth/weak-password') {
-          friendlyMessage = "Your password is too weak. Please use at least 6 characters.";
-        } else if (error.code === 'auth/invalid-email') {
-          friendlyMessage = "Please enter a valid email address style rule.";
+        localStorage.setItem('jt_role', 'user');
+        localStorage.setItem('jobteens_return_to', accountUrl);
+        const authorizationParams = { screen_hint: 'signup' };
+        if (connection) {
+          authorizationParams.connection = connection;
+        } else if (emailInput.value.trim()) {
+          authorizationParams.login_hint = emailInput.value.trim();
         }
-        
-        showStatus(`Error: ${friendlyMessage}`, "error");
-        registerBtn.disabled = false;
-        registerBtn.innerText = "Register";
+
+        await client.loginWithRedirect({
+          authorizationParams,
+          appState: { targetUrl: accountUrl, role: 'user' }
+        });
+      } catch (error) {
+        showError(error.message || 'Sign up failed. Please try again.');
       }
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (form.reportValidity()) beginSignup();
     });
 
-    function showStatus(text, type) {
-      statusBox.innerText = text;
-      statusBox.className = 'status-box';
-      statusBox.classList.add(type === 'success' ? 'status-success' : 'status-error');
-      statusBox.style.display = 'block';
-    }
-  });
+    document.querySelectorAll('[data-connection]').forEach(button => {
+      button.addEventListener('click', () => beginSignup(button.dataset.connection));
+    });
+
+    window.auth0Promise.then(async client => {
+      if (client && await client.isAuthenticated()) {
+        localStorage.setItem('jt_logged_in', 'true');
+        localStorage.removeItem('jobteens_return_to');
+        window.location.replace(accountUrl);
+      }
+    }).catch(error => showError(error.message || 'Authentication is unavailable right now.'));
+  })();
 </script>
 

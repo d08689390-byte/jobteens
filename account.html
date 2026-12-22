@@ -3,21 +3,6 @@ layout: default
 title: Account - JobTeens
 ---
 
-<script>
-  // Route protection: redirect unauthenticated visitors to /login before rendering page content
-  (function () {
-    const hasAuthToken = Object.keys(localStorage).some(
-      k => k.startsWith('@@auth0spajs@@') || k.startsWith('com.auth0.auth')
-    );
-    const isLoggedIn = localStorage.getItem('jt_logged_in') === 'true' || hasAuthToken;
-
-    if (!isLoggedIn) {
-      const returnTo = encodeURIComponent(window.location.href);
-      window.location.replace('/login?returnTo=' + returnTo);
-    }
-  })();
-</script>
-
 <style>
   .jt-container {
     max-width: 1040px;
@@ -283,20 +268,6 @@ title: Account - JobTeens
     border-color: #fecaca;
   }
 
-  /* Password Modal / Banner */
-  .jt-password-box {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    border-radius: 10px;
-    padding: 1.5rem;
-    margin-top: 1.5rem;
-  }
-
-  .jt-password-box h3 {
-    margin: 0 0 0.75rem;
-    font-size: 1.1rem;
-    color: #1e3a8a;
-  }
 </style>
 
 <div class="jt-container">
@@ -402,39 +373,39 @@ title: Account - JobTeens
       <button type="button" id="settingsLogoutBtn" class="jt-btn jt-btn-danger">Log out</button>
     </div>
 
-    <!-- Set a Password Section -->
-    <div class="jt-password-box" id="setPasswordBox">
-      <h3>Set a Password for Your Account</h3>
-      <form id="setPasswordForm">
-        <div class="jt-field">
-          <label for="newPassword">New Password</label>
-          <input type="password" id="newPassword" minlength="8" placeholder="At least 8 characters" required>
-        </div>
-        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-          <button type="submit" class="jt-btn jt-btn-primary">Set Password</button>
-          <button type="button" id="ignorePasswordBtn" class="jt-btn jt-btn-outline">Ignore Suggestion</button>
-        </div>
-      </form>
-    </div>
+    <p>Password settings are managed by your sign-in provider.</p>
   </section>
 </div>
 
 <script>
-  (function () {
+  (async function () {
     // 1. Auth status & Role initialization
     const authStatus = document.getElementById('authStatus');
     const profileRoleSelect = document.getElementById('profileRole');
-    const savedRole = localStorage.getItem('jt_role') || 'user';
-    const hasAuthToken = Object.keys(localStorage).some(
-      k => k.startsWith('@@auth0spajs@@') || k.startsWith('com.auth0.auth')
-    );
-    const isLoggedIn = localStorage.getItem('jt_logged_in') === 'true' || hasAuthToken;
+    const authApi = 'https://auth.jobteens.co.uk/auth';
+    const client = await window.auth0Promise;
+    let authUser = null;
+    try {
+      const response = await fetch(`${authApi}/session`, { credentials: 'include' });
+      if (response.ok) {
+        const result = await response.json();
+        authUser = result.user || null;
+      }
+    } catch (error) {
+      console.error('Unable to verify the JobTeens session:', error);
+    }
 
-    if (!isLoggedIn) {
-      window.location.replace('/login?returnTo=' + encodeURIComponent(window.location.href));
+    const isAuth0Authenticated = client && await client.isAuthenticated();
+    if (!authUser && !isAuth0Authenticated) {
+      window.location.replace('/login.html?returnTo=' + encodeURIComponent(window.location.href));
       return;
     }
 
+    localStorage.setItem('jt_logged_in', 'true');
+    if (!authUser) authUser = await client.getUser();
+    const savedRole = ['user', 'employer', 'staff'].includes(localStorage.getItem('jt_role'))
+      ? localStorage.getItem('jt_role')
+      : 'user';
     if (profileRoleSelect) {
       profileRoleSelect.value = savedRole;
     }
@@ -486,16 +457,25 @@ title: Account - JobTeens
     }
 
     // 3. Logout buttons
-    function doLogout(e) {
+    async function doLogout(e) {
       if (e) e.preventDefault();
       localStorage.removeItem('jt_logged_in');
       localStorage.removeItem('jt_role');
-      Object.keys(localStorage).forEach(k => {
-        if (k.startsWith('@@auth0spajs@@') || k.startsWith('com.auth0.auth')) {
-          localStorage.removeItem(k);
+      try {
+        await fetch(`${authApi}/logout`, {
+          method: 'POST',
+          credentials: 'include'
+        });
+        if (client && await client.isAuthenticated()) {
+          await client.logout({
+            logoutParams: { returnTo: new URL('/login.html', window.location.origin).href }
+          });
+        } else {
+          window.location.replace('/login.html');
         }
-      });
-      window.location.replace('/login');
+      } catch (error) {
+        notify(error.message || 'Unable to log out. Please try again.', true);
+      }
     }
 
     ['navLogoutBtn', 'settingsLogoutBtn', 'logoutBtn', 'logoutLink'].forEach(id => {
@@ -518,8 +498,12 @@ title: Account - JobTeens
 
     // 5. Load & Save Profile + Preferences
     const savedProfile = JSON.parse(localStorage.getItem('jt_profile') || '{}');
-    if (savedProfile.fullName) document.getElementById('fullName').value = savedProfile.fullName;
-    if (savedProfile.emailAddress) document.getElementById('emailAddress').value = savedProfile.emailAddress;
+    if (savedProfile.fullName || authUser.name) {
+      document.getElementById('fullName').value = savedProfile.fullName || authUser.name;
+    }
+    if (savedProfile.emailAddress || authUser.email) {
+      document.getElementById('emailAddress').value = savedProfile.emailAddress || authUser.email;
+    }
     if (savedProfile.shortBio) document.getElementById('shortBio').value = savedProfile.shortBio;
 
     const profileForm = document.getElementById('profileForm');
@@ -554,30 +538,6 @@ title: Account - JobTeens
       });
     }
 
-    // 6. Password box actions
-    if (localStorage.getItem('jt_hide_pw_box') === 'true') {
-      const box = document.getElementById('setPasswordBox');
-      if (box) box.style.display = 'none';
-    }
-
-    const ignoreBtn = document.getElementById('ignorePasswordBtn');
-    if (ignoreBtn) {
-      ignoreBtn.addEventListener('click', () => {
-        const box = document.getElementById('setPasswordBox');
-        if (box) box.style.display = 'none';
-        localStorage.setItem('jt_hide_pw_box', 'true');
-      });
-    }
-
-    const pwForm = document.getElementById('setPasswordForm');
-    if (pwForm) {
-      pwForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        document.getElementById('newPassword').value = '';
-        notify('Password updated!');
-      });
-    }
-
     // 7. Documents Dropzone & File List
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
@@ -594,13 +554,26 @@ title: Account - JobTeens
       uploadedFiles.forEach((file, idx) => {
         const li = document.createElement('li');
         li.className = 'jt-file-item';
-        li.innerHTML = `<span>📄 <strong>${file.name}</strong> <small style="color:#64748b;">(${file.size})</small></span> <button type="button" class="jt-btn jt-btn-danger" style="padding: 0.25rem 0.6rem; font-size: 0.8rem;">Remove</button>`;
-        li.querySelector('button').addEventListener('click', () => {
+        const label = document.createElement('span');
+        const name = document.createElement('strong');
+        const size = document.createElement('small');
+        const removeButton = document.createElement('button');
+        name.textContent = file.name;
+        size.textContent = ` (${file.size})`;
+        size.style.color = '#64748b';
+        label.append('📄 ', name, size);
+        removeButton.type = 'button';
+        removeButton.className = 'jt-btn jt-btn-danger';
+        removeButton.style.padding = '0.25rem 0.6rem';
+        removeButton.style.fontSize = '0.8rem';
+        removeButton.textContent = 'Remove';
+        removeButton.addEventListener('click', () => {
           uploadedFiles.splice(idx, 1);
           localStorage.setItem('jt_files', JSON.stringify(uploadedFiles));
           renderFiles();
           notify('File removed.');
         });
+        li.append(label, removeButton);
         fileList.appendChild(li);
       });
     }
@@ -620,7 +593,9 @@ title: Account - JobTeens
     }
 
     if (dropzone && fileInput) {
-      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('click', (event) => {
+        if (event.target !== fileInput) fileInput.click();
+      });
       fileInput.addEventListener('change', (e) => {
         handleFiles(e.target.files);
         fileInput.value = '';
@@ -640,5 +615,8 @@ title: Account - JobTeens
     }
 
     renderFiles();
-  })();
+  })().catch(error => {
+    console.error('Account initialization failed:', error);
+    window.location.replace('/login.html?error=auth_unavailable');
+  });
 </script>
