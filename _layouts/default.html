@@ -204,6 +204,31 @@
   font-size: 0.85rem;
 }
 
+.footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid #4b5563;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-footer .footer-social a:not(#xcda3248) {
+  text-decoration: none;
+}
+
 .footer-links {
   list-style: none;
   padding: 0;
@@ -583,6 +608,14 @@
       <p class="footer-support-note">
         Ads help keep JobTeens running for young jobseekers across the UK.
       </p>
+      <nav class="footer-social" aria-label="JobTeens social links">
+        <a href="https://discord.gg" data-social="discord" aria-label="Join JobTeens on Discord">Discord</a>
+        <a href="https://www.facebook.com" aria-label="JobTeens on Facebook">Facebook</a>
+        <a href="https://x.com" aria-label="JobTeens on X">X</a>
+        <a href="https://www.instagram.com" aria-label="JobTeens on Instagram">Instagram</a>
+        <a href="https://www.youtube.com" aria-label="JobTeens on YouTube">YouTube</a>
+        <a href="https://www.tiktok.com" aria-label="JobTeens on TikTok">TikTok</a>
+      </nav>
     </div>
 
     <div class="footer-col">
